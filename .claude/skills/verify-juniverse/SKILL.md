@@ -24,9 +24,11 @@ So a naive `pnpm dev:front` + a few page loads writes rows into the production d
 server at it. **Never drive the front with `NEXT_API_URL` on the real API.**
 
 Separate hazard, not used by this skill: `apps/back/.env` points `DATABASE_HOST` at the deployed
-server, not at localhost, while `apps/back/src/app.module.ts` sets `synchronize: !isProd`. Running
-`pnpm dev:back` without `NODE_ENV=production` runs TypeORM schema sync against that database.
-Do not start the backend for verification unless you have pointed it at a local database first.
+server, not at localhost, while `apps/back/src/app.module.ts` sets `synchronize: !isProd`. So
+`pnpm dev:back` without `NODE_ENV=production` aims a TypeORM schema sync at the deployed database.
+Measured on 2026-12-15: that database's port is not reachable from outside the instance, so the
+connection fails instead. The guard is the cloud firewall, not anything in this repo. Point the
+backend at a local database before starting it rather than relying on that.
 
 ## Launch
 
