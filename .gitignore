@@ -76,3 +76,5 @@ docs
 .playwright-mcp
 
 **/*refactoring*.md
+# Claude Code local settings (per-machine permissions)
+.claude/settings.local.json
