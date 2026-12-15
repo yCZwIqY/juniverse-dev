@@ -1,0 +1,52 @@
+# Juniverse Dev (front) verification map
+
+This directory is the maintained source for verifying the user-facing behavior of the Juniverse Dev
+user site (`apps/front`). Read this index before driving the app, then use the matching feature file
+as the recipe.
+
+## Baseline preconditions
+
+- Launch with `bash .claude/skills/verify-juniverse/scripts/up.sh`. It serves the site on
+  `http://127.0.0.1:3100` behind the read-only API proxy on `127.0.0.1:3999`.
+- Require `bash .claude/skills/verify-juniverse/scripts/doctor.sh` to exit 0, including its check
+  that `.tmp/verify/proxy.log` holds `GET /api/` lines.
+- Never drive an instance this run did not start, and never drive the front with `NEXT_API_URL`
+  pointed at `https://api.juniverse-dev.com` directly.
+- Data is live production content read through the proxy. There is no seed step and no disposable
+  data directory: content changes when the owner publishes. Pin nothing to a specific post ID
+  without re-reading the list first.
+
+## Driving conventions
+
+- Browser actions go through the Playwright MCP tools (`mcp__playwright__browser_*`).
+- Take a `browser_snapshot` first and act on its `ref`s. Prefer accessible names
+  (`link "Posts"`, `textbox "포스트 검색"`, `button "다음 페이지"`) over CSS or position.
+- Press `Escape` before every screenshot to dismiss the Next.js dev overlay.
+- Treat Korean UI strings as literal. Do not translate them when matching.
+- Capture `browser_console_messages` at `level: "error"` after each route.
+- Evidence goes to `.tmp/verify/runs/<date>-<slug>/`. Cleanup never removes it.
+
+## Proof and skip reporting
+
+- Capture the user action and the resulting state, not only the final screen.
+- UI proof is a screenshot plus the accessibility snapshot, with real content visible.
+- Side-effect proof is `.tmp/verify/proxy.log`: it lists every API call the page made, in order.
+- A `BLOCKED` line in the proxy log is a write that never happened. Report it as a blocked write,
+  never as a working one.
+- Report an unreachable path with the attempted route and the unmet precondition. Do not substitute
+  a different entry point and call the feature verified.
+
+## Feature entry contract
+
+Each feature file starts with an H1 and one paragraph of user-visible behavior, then exactly four
+H2 sections in this order: `Sub-features`, `How to get to it (user POV)`,
+`Driving it with Playwright MCP`, `Gotchas`.
+
+## Features
+
+- [Posts list](./posts-list.md) — listing, pagination, category tree, header search.
+- [Post detail](./post-detail.md) — article render, metadata, prev/next navigation, comments, view count.
+- [Projects](./projects.md) — main and toy project sections, project detail.
+- [Home and shell](./home-and-shell.md) — landing page, header/footer nav, about-me, loading states.
+
+Not yet mapped: the admin app (`apps/admin`, OAuth-gated) and anything that requires a write.
