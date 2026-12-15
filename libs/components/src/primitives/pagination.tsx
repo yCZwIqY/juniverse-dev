@@ -28,25 +28,29 @@ type PaginationLinkProps = {
 const PaginationLink = ({ className, isActive, ...props }: PaginationLinkProps) => (
   <button
     aria-current={isActive ? 'page' : undefined}
-    className={cn(
-      buttonVariants({ variant: isActive ? 'default' : 'ghost', size: 'icon' }),
-      'h-9 w-9 text-sm',
-      className,
-    )}
+    className={cn(buttonVariants({ variant: isActive ? 'default' : 'ghost', size: 'icon' }), 'h-9 w-9 text-sm rounded-full', className)}
     {...props}
   />
 );
 PaginationLink.displayName = 'PaginationLink';
 
 const PaginationPrevious = ({ className, ...props }: React.ComponentProps<'button'>) => (
-  <button className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-9 w-9', className)} aria-label="이전 페이지" {...props}>
+  <button
+    className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-9 w-9 rounded-full', className)}
+    aria-label="이전 페이지"
+    {...props}
+  >
     <ChevronLeft className="h-4 w-4" />
   </button>
 );
 PaginationPrevious.displayName = 'PaginationPrevious';
 
 const PaginationNext = ({ className, ...props }: React.ComponentProps<'button'>) => (
-  <button className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-9 w-9', className)} aria-label="다음 페이지" {...props}>
+  <button
+    className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-9 w-9 rounded-full', className)}
+    aria-label="다음 페이지"
+    {...props}
+  >
     <ChevronRight className="h-4 w-4" />
   </button>
 );
