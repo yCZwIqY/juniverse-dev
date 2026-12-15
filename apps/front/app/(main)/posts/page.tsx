@@ -1,13 +1,15 @@
 import { Metadata } from 'next';
 import PostTop from '@/app/(main)/posts/_components/PostTop';
-import PostList from '@/app/(main)/posts/_components/PostList';
+import CategoryChips from '@/app/(main)/posts/_components/CategoryChips';
+import TimelineList from '@/app/(main)/posts/_components/Timeline/TimelineList';
+import Pagination from '@/app/_components/pagination/Pagination';
 import { getMenuList, getPosts } from 'apis/server';
-import MenuList from '@/app/(main)/posts/_components/Menus/MenuList';
-import { MobileCategoryDrawer } from '@/app/(main)/posts/_components/Menus/MobileCategoryDrawer';
 
 export const metadata: Metadata = { title: 'Posts' };
 
 export const revalidate = 60;
+
+const PAGE_SIZE = 10;
 
 interface ListPageProps {
   searchParams: Promise<{
@@ -19,24 +21,29 @@ interface ListPageProps {
 
 const PostListPage = async ({ searchParams }: ListPageProps) => {
   const { search, category, page } = await searchParams;
-  const [posts, menus] = await Promise.all([getPosts(page ?? 1, 10, category ?? 0, search ?? ''), getMenuList('tree')]);
+  const [posts, menus] = await Promise.all([
+    getPosts(page ?? 1, PAGE_SIZE, category ?? 0, search ?? ''),
+    getMenuList('tree'),
+  ]);
 
-  const menuItems = menus?.data ?? [];
+  const items = posts?.items ?? [];
+  const total = posts?.total ?? 0;
 
   return (
     <div className={'py-4 flex flex-col gap-4 relative'}>
       <PostTop search={search} category={category} />
 
-      {/* 모바일 카테고리 트리거 */}
-      <MobileCategoryDrawer menus={menuItems} />
+      <CategoryChips menus={menus?.data ?? []} selected={Number(category ?? 0)} />
 
-      <div className={'lg:grid lg:grid-cols-[5fr_2fr] gap-4 min-w-0 flex flex-col '}>
-        <PostList posts={posts?.items ?? []} page={posts?.page ?? 1} total={posts?.total ?? 0} />
-        {/* 데스크탑 사이드바 */}
-        <div className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
-          <MenuList menus={menuItems} />
+      <span className="text-sm text-[var(--muted-foreground)]">총 {total}개</span>
+
+      <TimelineList posts={items} search={search} />
+
+      {total > PAGE_SIZE && (
+        <div className="flex justify-center pt-2">
+          <Pagination page={posts?.page ?? 1} total={total} limit={PAGE_SIZE} />
         </div>
-      </div>
+      )}
     </div>
   );
 };
