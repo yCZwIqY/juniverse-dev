@@ -1,11 +1,9 @@
-version: '3.9'
-
-
-
 services:
 
   postgres:
 
+    # No published port on purpose. back reaches it as `postgres` over the compose
+    # network, so nothing needs to listen on the host.
     image: postgres:16
 
     restart: always
@@ -13,9 +11,7 @@ services:
     env_file:
 
       - .env
-    ports:
 
-      - "5432:5432"
     volumes:
 
       - pgdata:/var/lib/postgresql/data
@@ -46,7 +42,6 @@ services:
 
     restart: unless-stopped
 
-
   front:
 
     image: ljy014/portfolio-front:latest
@@ -63,8 +58,6 @@ services:
 
     restart: unless-stopped
 
-
-
   admin:
 
     image: ljy014/portfolio-admin:latest
@@ -80,8 +73,6 @@ services:
       - .env
 
     restart: unless-stopped
-
-
 
   back:
 
@@ -103,7 +94,6 @@ services:
 
       REDIS_PORT: 6379
 
-
     depends_on:
 
       - postgres
@@ -111,7 +101,6 @@ services:
       - redis
 
     restart: unless-stopped
-
 
   nginx:
 
@@ -143,8 +132,6 @@ services:
 
     restart: unless-stopped
 
-
-
   certbot:
 
     image: certbot/certbot
@@ -168,5 +155,7 @@ services:
       done"
 
 volumes:
+
   pgdata:
+
   redisdata:
