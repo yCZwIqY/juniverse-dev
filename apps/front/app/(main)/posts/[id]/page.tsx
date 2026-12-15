@@ -3,6 +3,7 @@ import { increaseView } from 'apis/actions';
 import PostTitle from '@/app/(main)/posts/[id]/_components/PostTitle';
 import PostButtons from '@/app/(main)/posts/[id]/_components/PostButtons';
 import { Metadata } from 'next';
+import { after } from 'next/server';
 import Script from 'next/script';
 import EditorViewer from '@/app/(main)/_components/EditorViewer';
 import PostComments from '@/app/(main)/posts/[id]/_components/PostComments';
@@ -38,7 +39,7 @@ const PostDetailPage = async ({ params }: PostDetailPageProps) => {
         .map((comment) => comment.id)
     : [];
 
-  void increaseView(id);
+  after(() => increaseView(id));
 
   return (
     <div>
