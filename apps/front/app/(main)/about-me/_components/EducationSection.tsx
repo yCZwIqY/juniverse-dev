@@ -5,16 +5,16 @@ const qualifications = [
 ];
 
 const EducationSection = () => (
-  <section className="flex flex-col gap-5">
+  <section className="flex flex-col gap-4">
     <div>
       <div className="eyebrow mb-1">Education & Certifications</div>
-      <h2 className="text-xl font-bold text-[var(--color-ink)]">학력 · 자격</h2>
+      <h2 className="text-lg font-bold text-[var(--color-ink)]">학력 · 자격</h2>
     </div>
-    <ul className="divide-y divide-[var(--color-hairline)]">
+    <ul className="divide-y divide-[var(--color-hairline-soft)]">
       {qualifications.map((qualification) => (
-        <li key={qualification.title} className="py-4 flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
-          <span className="font-semibold text-[var(--color-ink)]">{qualification.title}</span>
-          <span className="text-sm text-[var(--color-body)]">{qualification.description}</span>
+        <li key={qualification.title} className="flex flex-col gap-0.5 py-3 first:pt-0">
+          <span className="text-sm font-semibold text-[var(--color-ink)]">{qualification.title}</span>
+          <span className="text-xs text-[var(--color-body)]">{qualification.description}</span>
         </li>
       ))}
     </ul>

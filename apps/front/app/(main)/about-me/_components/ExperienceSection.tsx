@@ -17,17 +17,18 @@ const experiences = [
   },
 ];
 
+/** 본문 열에서 경력 바로 아래 붙으므로 카드 테두리를 걷고 글만 쌓는다. */
 const ExperienceSection = () => (
-  <section className="flex flex-col gap-5">
+  <section className="flex flex-col gap-4">
     <div>
       <div className="eyebrow mb-1">Experience</div>
-      <h2 className="text-xl font-bold text-[var(--color-ink)]">이런 문제를 해결해 왔습니다</h2>
+      <h2 className="text-lg font-bold text-[var(--color-ink)]">이런 문제를 해결해 왔습니다</h2>
     </div>
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="flex flex-col gap-4">
       {experiences.map((experience) => (
-        <article key={experience.title} className="rounded-[var(--radius-md)] border border-[var(--color-hairline)] p-5 flex flex-col gap-3">
-          <h3 className="font-bold text-[var(--color-ink)]">{experience.title}</h3>
-          <p className="text-sm text-[var(--color-body)] leading-relaxed">{experience.description}</p>
+        <article key={experience.title} className="flex flex-col gap-1.5">
+          <h3 className="text-sm font-bold text-[var(--color-ink)]">{experience.title}</h3>
+          <p className="text-sm leading-relaxed text-[var(--color-body)]">{experience.description}</p>
         </article>
       ))}
     </div>
