@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       apps: ${{ github.event_name == 'workflow_dispatch' && '["front","admin","back"]' || steps.changes.outputs.changes }}
+      compose: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.changes.outputs.compose }}
     steps:
       - uses: actions/checkout@v4
       - name: Detect changed paths
@@ -62,6 +63,10 @@ jobs:
               - *workspace
               - *tsconfig
               - *manifests
+            # Config-only change. Deploy syncs the file and applies it without
+            # rebuilding any image.
+            compose:
+              - 'docker-compose.yml'
 
   build:
     needs: changes
@@ -112,26 +117,58 @@ jobs:
 
   deploy:
     needs: [changes, build]
-    if: github.ref == 'refs/heads/main' && needs.build.result == 'success'
+    # Runs when images were built, and also when only docker-compose.yml changed, in
+    # which case build is skipped. A skipped dependency skips this job too unless the
+    # condition carries a status function, hence !cancelled().
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main'
+      && (needs.build.result == 'success'
+      || (needs.build.result == 'skipped' && needs.changes.outputs.compose == 'true')) }}
     environment: prod
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
+      - name: Record the compose file checksum
+        id: compose
+        run: echo "sha256=$(sha256sum docker-compose.yml | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      # The server used to hold its own hand-edited copy, which drifted from this repo.
+      # Copying it on every deploy makes the repo the source and the server the derivative.
+      - name: Copy docker-compose.yml to the instance
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.LIGHTSAIL_HOST }}
+          username: ${{ secrets.LIGHTSAIL_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: docker-compose.yml
+          target: ~/portfolio-deploy
       - name: Deploy built images to Lightsail
         uses: appleboy/ssh-action@v1.0.3
         env:
           FRONT_CHANGED: ${{ contains(fromJSON(needs.changes.outputs.apps), 'front') }}
           ADMIN_CHANGED: ${{ contains(fromJSON(needs.changes.outputs.apps), 'admin') }}
           BACK_CHANGED: ${{ contains(fromJSON(needs.changes.outputs.apps), 'back') }}
+          COMPOSE_SHA256: ${{ steps.compose.outputs.sha256 }}
         with:
           host: ${{ secrets.LIGHTSAIL_HOST }}
           username: ${{ secrets.LIGHTSAIL_USER }}
           key: ${{ secrets.SSH_KEY }}
-          envs: FRONT_CHANGED,ADMIN_CHANGED,BACK_CHANGED
+          envs: FRONT_CHANGED,ADMIN_CHANGED,BACK_CHANGED,COMPOSE_SHA256
           command_timeout: 25m
           script: |
             set -eu
             cd ~/portfolio-deploy
+
+            # Fail loudly if the copy did not land where this script reads from, rather
+            # than deploying against a stale file.
+            actual=$(sha256sum docker-compose.yml | cut -d' ' -f1)
+            if [ "$actual" != "$COMPOSE_SHA256" ]; then
+              echo "docker-compose.yml here does not match the one from this commit" >&2
+              echo "  on the instance: $actual" >&2
+              echo "  from the repo  : $COMPOSE_SHA256" >&2
+              exit 1
+            fi
+
             docker compose config --quiet
 
             pull_with_retry() {
@@ -150,13 +187,19 @@ jobs:
             if [ "$FRONT_CHANGED" = "true" ]; then set -- "$@" front; fi
             if [ "$ADMIN_CHANGED" = "true" ]; then set -- "$@" admin; fi
             if [ "$BACK_CHANGED" = "true" ]; then set -- "$@" back; fi
-            if [ "$#" -eq 0 ]; then exit 0; fi
-            for service in "$@"; do
-              pull_with_retry "$service"
-            done
+            if [ "$#" -gt 0 ]; then
+              for service in "$@"; do
+                pull_with_retry "$service"
+              done
 
-            # Leave PostgreSQL and Redis running with their existing volumes.
-            docker compose up -d --no-deps --no-build --wait --wait-timeout 120 "$@"
+              # Leave PostgreSQL and Redis running with their existing volumes.
+              docker compose up -d --no-deps --no-build --wait --wait-timeout 120 "$@"
+            fi
+
+            # Apply the compose file itself. Recreates only the services whose definition
+            # changed, so postgres and redis stay up and keep their volumes when nothing
+            # about them moved.
+            docker compose up -d --no-build --wait --wait-timeout 120
             docker compose exec -T nginx nginx -t
             docker compose restart nginx
             docker compose ps
