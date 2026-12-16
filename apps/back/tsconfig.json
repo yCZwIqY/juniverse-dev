@@ -11,9 +11,6 @@
     "sourceMap": false,
     "outDir": "./dist",
     "baseUrl": ".",
-    "paths": {
-      "@shared/*": ["../../libs/shared-types/*"]
-    },
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,
