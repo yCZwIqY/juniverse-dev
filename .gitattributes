@@ -17,5 +17,6 @@
 *.otf binary
 *.pdf binary
 
-# 락파일은 도구가 생성한다. diff 노이즈를 줄인다.
-pnpm-lock.yaml -diff linguist-generated
+# 락파일은 도구가 생성한다. GitHub에서 기본으로 접히게만 하고,
+# git diff는 그대로 둔다. 의존성 변경은 가끔 직접 읽어야 한다.
+pnpm-lock.yaml linguist-generated=true
