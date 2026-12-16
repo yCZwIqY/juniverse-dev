@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
+import { FindProjectsDto } from './dto/find-projects.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 
 /**
@@ -15,9 +16,9 @@ import { UpdateProjectDto } from './dto/update-project.dto';
  * main.ts가 거는 것과 같은 ValidationPipe를 태운 뒤 컨트롤러를 부르기
  * 때문에, 계약을 깨지 않는 한 어느 층으로 옮겨도 통과한다.
  */
-describe('ProjectsController 멀티파트 필드 변환', () => {
+describe('ProjectsController', () => {
   let controller: ProjectsController;
-  let service: { create: jest.Mock; update: jest.Mock };
+  let service: { create: jest.Mock; update: jest.Mock; findAll: jest.Mock };
 
   // main.ts의 app.useGlobalPipes(new ValidationPipe({ transform: true }))와 같다.
   const pipe = new ValidationPipe({ transform: true });
@@ -55,7 +56,7 @@ describe('ProjectsController 멀티파트 필드 변환', () => {
   };
 
   beforeEach(() => {
-    service = { create: jest.fn(), update: jest.fn() };
+    service = { create: jest.fn(), update: jest.fn(), findAll: jest.fn() };
     controller = new ProjectsController(service as unknown as ProjectsService);
   });
 
@@ -168,6 +169,39 @@ describe('ProjectsController 멀티파트 필드 변환', () => {
       expect(
         (service.update.mock.calls[0][1] as UpdateProjectDto).images,
       ).toEqual([]);
+    });
+  });
+
+  /**
+   * findAll은 @Param('isToy')를 읽고 있었다. 이 라우트에는 :isToy 경로
+   * 변수가 없어서 값이 항상 undefined였고, 쿼리로 뭘 보내든 전체 목록이
+   * 돌아왔다. @Query로 고치면서 세 경우를 고정한다.
+   *
+   * 파라미터가 없을 때 undefined여야 하는 것이 핵심이다. false로
+   * 떨어지면 isToy=false인 프로젝트만 돌려주게 되고, 파라미터 없이
+   * 호출하는 front의 목록이 조용히 줄어든다.
+   */
+  describe('findAll 필터', () => {
+    const findAllWith = async (query: Record<string, unknown>) => {
+      const dto = await throughPipe(query, FindProjectsDto);
+      await controller.findAll(dto);
+      return service.findAll.mock.calls[0][0] as boolean | undefined;
+    };
+
+    it('파라미터가 없으면 조건을 걸지 않는다', async () => {
+      expect(await findAllWith({})).toBeUndefined();
+    });
+
+    it('isToy=true면 토이 프로젝트만 거른다', async () => {
+      expect(await findAllWith({ isToy: 'true' })).toBe(true);
+    });
+
+    it('isToy=false면 토이가 아닌 것만 거른다', async () => {
+      expect(await findAllWith({ isToy: 'false' })).toBe(false);
+    });
+
+    it("'true'가 아닌 문자열은 false로 본다", async () => {
+      expect(await findAllWith({ isToy: 'yes' })).toBe(false);
     });
   });
 

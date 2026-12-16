@@ -6,12 +6,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
+import { FindProjectsDto } from './dto/find-projects.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 
 @Controller('api/projects')
@@ -31,8 +33,8 @@ export class ProjectsController {
   }
 
   @Get()
-  findAll(@Param('isToy') isToy: boolean) {
-    return this.projectsService.findAll(isToy);
+  findAll(@Query() query: FindProjectsDto) {
+    return this.projectsService.findAll(query.isToy);
   }
 
   @Get(':id')
