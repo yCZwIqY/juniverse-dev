@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { Label } from 'components';
-import { SimpleEditor } from '@/components/tiptap-templates/simple/simple-editor';
+import { SimpleEditor } from '@/app/(protected)/_components/editor/simple-editor';
 
 const ContentEditor = () => {
   const params = useParams();

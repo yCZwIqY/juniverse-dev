@@ -49,7 +49,7 @@ import { MAX_FILE_SIZE } from 'components/src/tiptap/editor-kit/lib/tiptap-edito
 import { handleImageUpload } from '@/lib/tiptap-image-upload';
 
 // --- Styles ---
-import '@/components/tiptap-templates/simple/simple-editor.scss';
+import './simple-editor.scss';
 import 'prismjs/themes/prism-tomorrow.css';
 import 'prismjs/components/prism-javascript';
 import 'prismjs/components/prism-typescript';

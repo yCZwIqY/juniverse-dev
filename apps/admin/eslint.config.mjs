@@ -21,7 +21,8 @@ const eslintConfig = [
   // 렌더 동작이 바뀌어서 검증 핀이 생긴 뒤에 손대야 한다. 경고로 내려
   // lint 스크립트의 --max-warnings 상한에 묶어둔다. 늘릴 수는 없고
   // 줄이기만 할 수 있다. 0이 되면 이 블록을 지운다.
-  // 현재 5건: set-state-in-effect 4 (ImageFileInput, MenuForm 등), refs 1
+  // 현재 4건: set-state-in-effect 3 (ImageFileInput, MenuForm 등), refs 1
+  // (+ Sidebar.tsx의 no-img-element 1건까지 합쳐 상한은 5)
   {
     rules: {
       "react-hooks/set-state-in-effect": "warn",
