@@ -1,0 +1,48 @@
+name: Verify
+
+# 게이트가 로컬에서만 돌면 게이트가 아니다. 모든 PR과 main push에서
+# pnpm verify(typecheck + lint + test)를 돌려 회귀를 막는다.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # libs/apis와 libs/shared-types는 dist를 내보내고, 앱들이 그 dist를
+      # 가리킨다. 빌드하지 않으면 앱 타입체크가 모듈을 못 찾는다.
+      - name: Build shared libs
+        run: pnpm --filter shared-types --filter apis build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test

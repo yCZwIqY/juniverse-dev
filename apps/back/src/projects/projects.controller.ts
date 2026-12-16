@@ -6,12 +6,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
+import { FindProjectsDto } from './dto/find-projects.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 
 @Controller('api/projects')
@@ -24,37 +26,15 @@ export class ProjectsController {
     @UploadedFiles() images: Express.Multer.File[],
     @Body() createProjectDto: CreateProjectDto,
   ) {
-    if (typeof (createProjectDto as any).tags === 'string') {
-      try {
-        createProjectDto.tags = JSON.parse((createProjectDto as any).tags);
-      } catch {
-        createProjectDto.tags = (createProjectDto as any).tags.split(',').map((t: string) => t.trim()).filter(Boolean);
-      }
-    }
-    if (typeof (createProjectDto as any).isToy === 'string') {
-      createProjectDto.isToy = (createProjectDto as any).isToy === 'true';
-    }
-    if (typeof (createProjectDto as any).sourceCode === 'string') {
-      try {
-        createProjectDto.sourceCode = JSON.parse((createProjectDto as any).sourceCode);
-      } catch {
-        createProjectDto.sourceCode = {};
-      }
-    }
-    if (typeof (createProjectDto as any).imageUrls === 'string') {
-      try {
-        (createProjectDto as any).imageUrls = JSON.parse((createProjectDto as any).imageUrls);
-      } catch {
-        (createProjectDto as any).imageUrls = [];
-      }
-    }
+    // 멀티파트 문자열 변환은 DTO의 @Transform이 한다. 업로드 파일만
+    // 본문 바깥에서 오므로 여기서 싣는다.
     createProjectDto.images = images ?? [];
     return this.projectsService.create(createProjectDto);
   }
 
   @Get()
-  findAll(@Param('isToy') isToy: boolean) {
-    return this.projectsService.findAll(isToy);
+  findAll(@Query() query: FindProjectsDto) {
+    return this.projectsService.findAll(query.isToy);
   }
 
   @Get(':id')
@@ -69,30 +49,6 @@ export class ProjectsController {
     @UploadedFiles() images: Express.Multer.File[],
     @Body() updateProjectDto: UpdateProjectDto,
   ) {
-    if (typeof (updateProjectDto as any).tags === 'string') {
-      try {
-        updateProjectDto.tags = JSON.parse((updateProjectDto as any).tags);
-      } catch {
-        updateProjectDto.tags = (updateProjectDto as any).tags.split(',').map((t: string) => t.trim()).filter(Boolean);
-      }
-    }
-    if (typeof (updateProjectDto as any).isToy === 'string') {
-      updateProjectDto.isToy = (updateProjectDto as any).isToy === 'true';
-    }
-    if (typeof (updateProjectDto as any).sourceCode === 'string') {
-      try {
-        updateProjectDto.sourceCode = JSON.parse((updateProjectDto as any).sourceCode);
-      } catch {
-        updateProjectDto.sourceCode = {};
-      }
-    }
-    if (typeof (updateProjectDto as any).imageUrls === 'string') {
-      try {
-        (updateProjectDto as any).imageUrls = JSON.parse((updateProjectDto as any).imageUrls);
-      } catch {
-        (updateProjectDto as any).imageUrls = [];
-      }
-    }
     updateProjectDto.images = images ?? [];
     return this.projectsService.update(+id, updateProjectDto);
   }

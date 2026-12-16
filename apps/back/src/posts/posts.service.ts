@@ -1,13 +1,17 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ArrayContains, DataSource, ILike, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from './entities/post.entity';
 import { Menu } from '../menus/entities/menu.entity';
-import { Comment } from '../comments/entities/comment.entity';
+import { Comment } from './entities/comment.entity';
 import { CreatePostDto } from './dto/create-post.dto';
 import { FindPostsDto } from './dto/find-posts.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { CreateCommentDto } from '../common/dto/create-comment.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
 import { RedisService } from '../common/redis/redis.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -24,7 +28,10 @@ export class PostsService {
   ) {}
 
   private async ensureMenu(menuId: number, children: boolean = false) {
-    const menu = await this.menuRepo.findOne({ where: { id: menuId }, relations: { children } });
+    const menu = await this.menuRepo.findOne({
+      where: { id: menuId },
+      relations: { children },
+    });
     if (!menu) throw new BadRequestException('menuId가 유효하지 않습니다.');
     return menu;
   }
@@ -192,7 +199,10 @@ export class PostsService {
     );
     if (!isNew) return { ok: true, duplicated: true };
 
-    const todayCompact = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const todayCompact = new Date()
+      .toISOString()
+      .slice(0, 10)
+      .replace(/-/g, '');
     void Promise.allSettled([
       this.redisService.zincrby(`popular:${todayCompact}`, 1, String(id)),
       this.redisService.zincrby(`popular:all`, 1, String(id)),

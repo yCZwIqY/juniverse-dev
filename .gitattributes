@@ -1,0 +1,22 @@
+# 저장소에 저장되는 줄바꿈은 항상 LF이고, 작업 트리도 LF로 체크아웃한다.
+# core.autocrlf 설정과 무관하게 모든 개발 머신과 CI가 같은 바이트를 본다.
+# 이 규칙이 없으면 Windows 체크아웃이 CRLF가 되어 prettier/eslint가
+# 로컬에서만 수백 개의 줄바꿈 오류를 낸다.
+* text=auto eol=lf
+
+# 바이너리는 변환하지 않는다.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+
+# 락파일은 도구가 생성한다. GitHub에서 기본으로 접히게만 하고,
+# git diff는 그대로 둔다. 의존성 변경은 가끔 직접 읽어야 한다.
+pnpm-lock.yaml linguist-generated=true

@@ -6,7 +6,6 @@ import {
   IsString,
   MaxLength,
   Min,
-  ArrayUnique,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PostStatus } from '../types/status.type';
@@ -37,5 +36,5 @@ export class CreatePostDto {
   tags?: string[];
 
   @IsString()
-  status?: PostStatus = 'PUBLISH'
+  status?: PostStatus = 'PUBLISH';
 }

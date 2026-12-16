@@ -1,15 +1,14 @@
 {
+  // 이 파일은 apps/back이 extends 하는 베이스다. 그 자체로 돌리는
+  // 프로젝트가 아니다. 그래서 include를 두지 않는다. 예전에는
+  // include가 apps/**/*와 libs/**/*를 잡고 있어서, apps/back의
+  // 타입체크가 React 컴포넌트 라이브러리 전체를 프로그램에 끌어와
+  // TS6059로 실패했다. 각 패키지는 자기 tsconfig의 include를 쓴다.
   "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@shared/*": ["libs/shared-types/*"]
-    },
     "strict": true,
     "esModuleInterop": true,
     "moduleResolution": "node",
     "target": "ESNext",
-    "module": "ESNext",
-    "composite": true
-  },
-  "include": ["apps/**/*", "libs/**/*"]
+    "module": "ESNext"
+  }
 }

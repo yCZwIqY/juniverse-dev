@@ -1,6 +1,6 @@
 'use client';
 
-import { EditorViewer as SharedEditorViewer } from 'components';
+import { EditorViewer as SharedEditorViewer } from 'components/viewer';
 
 interface EditorViewerProps {
   content: string;

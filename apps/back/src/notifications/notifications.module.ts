@@ -6,5 +6,4 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
   imports: [EventEmitterModule],
   controllers: [NotificationsController],
 })
-export class NotificationsModule {
-}
+export class NotificationsModule {}

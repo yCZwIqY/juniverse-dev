@@ -9,7 +9,9 @@ export class RedisService implements OnModuleDestroy {
   private readonly enabled: boolean;
 
   constructor(private readonly config: ConfigService) {
-    const flag = (this.config.get<string>('REDIS_ENABLED') ?? 'true').toLowerCase();
+    const flag = (
+      this.config.get<string>('REDIS_ENABLED') ?? 'true'
+    ).toLowerCase();
     this.enabled = flag === 'true' || flag === '1' || flag === 'yes';
     if (!this.enabled) {
       this.client = null;
@@ -18,9 +20,12 @@ export class RedisService implements OnModuleDestroy {
     const host = this.config.get<string>('REDIS_HOST') ?? '127.0.0.1';
     const port = this.config.get<number>('REDIS_PORT') ?? 6379;
     const password = this.config.get<string>('REDIS_PASSWORD') ?? undefined;
-    const connectTimeout = this.config.get<number>('REDIS_CONNECT_TIMEOUT_MS') ?? 800;
-    const commandTimeout = this.config.get<number>('REDIS_COMMAND_TIMEOUT_MS') ?? 1200;
-    const maxRetriesPerRequest = this.config.get<number>('REDIS_MAX_RETRIES_PER_REQUEST') ?? 1;
+    const connectTimeout =
+      this.config.get<number>('REDIS_CONNECT_TIMEOUT_MS') ?? 800;
+    const commandTimeout =
+      this.config.get<number>('REDIS_COMMAND_TIMEOUT_MS') ?? 1200;
+    const maxRetriesPerRequest =
+      this.config.get<number>('REDIS_MAX_RETRIES_PER_REQUEST') ?? 1;
     const retryDelay = this.config.get<number>('REDIS_RETRY_DELAY_MS') ?? 100;
 
     this.client = new Redis({
@@ -61,7 +66,11 @@ export class RedisService implements OnModuleDestroy {
 
   async zincrby(key: string, score: number, member: string) {
     if (!this.client) return '0';
-    return this.safe(() => this.client!.zincrby(key, score, member), '0', 'zincrby');
+    return this.safe(
+      () => this.client!.zincrby(key, score, member),
+      '0',
+      'zincrby',
+    );
   }
 
   async zrevrangeWithScores(key: string, limit: number) {
@@ -129,7 +138,9 @@ export class RedisService implements OnModuleDestroy {
     try {
       return await task();
     } catch (error) {
-      this.logger.warn(`Redis ${operation} failed: ${(error as Error)?.message ?? 'unknown error'}`);
+      this.logger.warn(
+        `Redis ${operation} failed: ${(error as Error)?.message ?? 'unknown error'}`,
+      );
       return fallback;
     }
   }

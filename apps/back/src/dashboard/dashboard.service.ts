@@ -4,7 +4,7 @@ import { Between, In, Repository } from 'typeorm';
 import { TrafficStat } from './entities/traffic-stat.entity';
 import { RedisService } from '../common/redis/redis.service';
 import { Post } from '../posts/entities/post.entity';
-import { Comment } from '../comments/entities/comment.entity';
+import { Comment } from '../posts/entities/comment.entity';
 import { Project } from '../projects/entities/project.entity';
 import { Menu } from '../menus/entities/menu.entity';
 
@@ -32,11 +32,11 @@ export class DashboardService {
     @InjectRepository(Menu)
     private readonly menuRepo: Repository<Menu>,
     private readonly redisService: RedisService,
-  ) {
-  }
+  ) {}
 
   async getTraffic(range: 'day' | 'week' | 'month' | 'year') {
-    const days = range === 'day' ? 1 : range === 'week' ? 7 : range === 'year' ? 365 : 30;
+    const days =
+      range === 'day' ? 1 : range === 'week' ? 7 : range === 'year' ? 365 : 30;
     const { start, end } = getDateRange(days);
     const stats = await this.trafficRepo.find({
       where: { date: Between(dateToKey(start), dateToKey(end)) },
@@ -44,7 +44,8 @@ export class DashboardService {
     });
 
     const map = new Map(stats.map((s) => [s.date, s]));
-    const items: { date: string, pageViews: number; uniqueVisitors: number }[] = [];
+    const items: { date: string; pageViews: number; uniqueVisitors: number }[] =
+      [];
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayKey = dateToKey(today);
@@ -62,12 +63,12 @@ export class DashboardService {
       const row = map.get(key);
       const pv =
         key === todayKey
-          ? todayPv ?? row?.pageViews ?? 0
-          : row?.pageViews ?? 0;
+          ? (todayPv ?? row?.pageViews ?? 0)
+          : (row?.pageViews ?? 0);
       const uv =
         key === todayKey
-          ? todayUv ?? row?.uniqueVisitors ?? 0
-          : row?.uniqueVisitors ?? 0;
+          ? (todayUv ?? row?.uniqueVisitors ?? 0)
+          : (row?.uniqueVisitors ?? 0);
       items.push({
         date: key,
         pageViews: pv,
@@ -87,7 +88,8 @@ export class DashboardService {
   }
 
   async getPopularPosts(range: 'day' | 'week' | 'month' | 'year', limit = 10) {
-    const days = range === 'day' ? 1 : range === 'week' ? 7 : range === 'year' ? 365 : 30;
+    const days =
+      range === 'day' ? 1 : range === 'week' ? 7 : range === 'year' ? 365 : 30;
     const keys = this.redisService.getPopularKeys(days);
     const popular = await this.redisService.getPopularPosts(keys, limit);
     const ids = popular.map((p) => Number(p.id));
@@ -125,8 +127,12 @@ export class DashboardService {
       this.redisService.get(`traffic:uv:${todayCompact}`),
       this.trafficRepo.findOne({ where: { date: todayKey } }),
     ]);
-    const todayPageViews = todayPvRaw ? Number(todayPvRaw) : todayRow?.pageViews ?? 0;
-    const todayUniqueVisitors = todayUvRaw ? Number(todayUvRaw) : todayRow?.uniqueVisitors ?? 0;
+    const todayPageViews = todayPvRaw
+      ? Number(todayPvRaw)
+      : (todayRow?.pageViews ?? 0);
+    const todayUniqueVisitors = todayUvRaw
+      ? Number(todayUvRaw)
+      : (todayRow?.uniqueVisitors ?? 0);
 
     const totals = await this.trafficRepo
       .createQueryBuilder('traffic')
@@ -135,12 +141,16 @@ export class DashboardService {
       .getRawOne<{ pageViews: string | null; uniqueVisitors: string | null }>();
 
     const totalPageViewsBase = totals?.pageViews ? Number(totals.pageViews) : 0;
-    const totalUniqueVisitorsBase = totals?.uniqueVisitors ? Number(totals.uniqueVisitors) : 0;
+    const totalUniqueVisitorsBase = totals?.uniqueVisitors
+      ? Number(totals.uniqueVisitors)
+      : 0;
 
     const totalPageViews =
       totalPageViewsBase - (todayRow?.pageViews ?? 0) + todayPageViews;
     const totalUniqueVisitors =
-      totalUniqueVisitorsBase - (todayRow?.uniqueVisitors ?? 0) + todayUniqueVisitors;
+      totalUniqueVisitorsBase -
+      (todayRow?.uniqueVisitors ?? 0) +
+      todayUniqueVisitors;
 
     return {
       posts,

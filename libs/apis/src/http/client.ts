@@ -12,6 +12,14 @@ type FetchOptions = Omit<RequestInit, 'method' | 'body'> & {
   next?: { tags?: string[]; revalidate?: number };
 };
 
+// buildQuery가 값마다 String()을 씌우고 null/undefined는 건너뛴다.
+// 그래서 쿼리로 올 수 있는 값은 원시 타입뿐이다.
+type QueryParams = Record<string, string | number | boolean | null | undefined>;
+
+// 본문은 JSON.stringify로 직렬화된다. 호출부가 넘기는 DTO 모양을 여기서
+// 좁힐 이유가 없고, 제네릭 T가 응답 타입을 이미 책임진다.
+type JsonBody = unknown;
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -23,7 +31,7 @@ export class ApiError extends Error {
   }
 }
 
-const buildQuery = (params?: Record<string, any>) => {
+const buildQuery = (params?: QueryParams) => {
   if (!params) return '';
 
   const searchParams = new URLSearchParams();
@@ -56,7 +64,7 @@ const request = async <T>(method: string, requestUrl: string, init: RequestInit)
   return res.json();
 };
 
-const get = <T>(url: string, params?: Record<string, any>, options?: FetchOptions): Promise<T> => {
+const get = <T>(url: string, params?: QueryParams, options?: FetchOptions): Promise<T> => {
   const requestUrl = `${API_BASE_URL}${url}${buildQuery(params)}`;
   return request<T>('GET', requestUrl, {
     method: 'GET',
@@ -65,7 +73,7 @@ const get = <T>(url: string, params?: Record<string, any>, options?: FetchOption
   });
 };
 
-const post = <T>(url: string, body?: Record<string, any>, params?: Record<string, any>, options?: FetchOptions): Promise<T> => {
+const post = <T>(url: string, body?: JsonBody, params?: QueryParams, options?: FetchOptions): Promise<T> => {
   const requestUrl = `${API_BASE_URL}${url}${buildQuery(params)}`;
   return request<T>('POST', requestUrl, {
     method: 'POST',
@@ -75,7 +83,7 @@ const post = <T>(url: string, body?: Record<string, any>, params?: Record<string
   });
 };
 
-const put = <T>(url: string, body?: Record<string, any>, params?: Record<string, any>, options?: FetchOptions): Promise<T> => {
+const put = <T>(url: string, body?: JsonBody, params?: QueryParams, options?: FetchOptions): Promise<T> => {
   const requestUrl = `${API_BASE_URL}${url}${buildQuery(params)}`;
   return request<T>('PUT', requestUrl, {
     method: 'PUT',
@@ -85,7 +93,7 @@ const put = <T>(url: string, body?: Record<string, any>, params?: Record<string,
   });
 };
 
-const patch = <T>(url: string, body?: Record<string, any>, params?: Record<string, any>, options?: FetchOptions): Promise<T> => {
+const patch = <T>(url: string, body?: JsonBody, params?: QueryParams, options?: FetchOptions): Promise<T> => {
   const requestUrl = `${API_BASE_URL}${url}${buildQuery(params)}`;
   return request<T>('PATCH', requestUrl, {
     method: 'PATCH',
@@ -95,7 +103,7 @@ const patch = <T>(url: string, body?: Record<string, any>, params?: Record<strin
   });
 };
 
-const del = <T>(url: string, params?: Record<string, any>, options?: FetchOptions): Promise<T> => {
+const del = <T>(url: string, params?: QueryParams, options?: FetchOptions): Promise<T> => {
   const requestUrl = `${API_BASE_URL}${url}${buildQuery(params)}`;
   return request<T>('DELETE', requestUrl, {
     method: 'DELETE',
@@ -104,7 +112,7 @@ const del = <T>(url: string, params?: Record<string, any>, options?: FetchOption
   });
 };
 
-const postFormdata = <T>(url: string, body?: FormData, params?: Record<string, any>, options?: FetchOptions): Promise<T> => {
+const postFormdata = <T>(url: string, body?: FormData, params?: QueryParams, options?: FetchOptions): Promise<T> => {
   const requestUrl = `${API_BASE_URL}${url}${buildQuery(params)}`;
   return request<T>('POST', requestUrl, {
     method: 'POST',
@@ -113,7 +121,7 @@ const postFormdata = <T>(url: string, body?: FormData, params?: Record<string, a
   });
 };
 
-const patchFormdata = <T>(url: string, body?: FormData, params?: Record<string, any>, options?: FetchOptions): Promise<T> => {
+const patchFormdata = <T>(url: string, body?: FormData, params?: QueryParams, options?: FetchOptions): Promise<T> => {
   const requestUrl = `${API_BASE_URL}${url}${buildQuery(params)}`;
   return request<T>('PATCH', requestUrl, {
     method: 'PATCH',

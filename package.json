@@ -10,7 +10,11 @@
     "build:front": "pnpm --filter front build",
     "build:back": "pnpm --filter back build",
     "build:admin": "pnpm --filter admin build",
-    "build:apis": "pnpm --filter apis build"
+    "build:apis": "pnpm --filter apis build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "keywords": [],
   "author": "",

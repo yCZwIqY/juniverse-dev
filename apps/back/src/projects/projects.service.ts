@@ -84,10 +84,7 @@ export class ProjectsService {
     const updatedProject = {
       ...project,
       ...updateProjectDto,
-      imageUrls: [
-        ...requestedImageUrls,
-        ...saveImages,
-      ],
+      imageUrls: [...requestedImageUrls, ...saveImages],
     };
     return await this.projectRepo.save(updatedProject);
   }

@@ -15,7 +15,7 @@ import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { FindPostsDto } from './dto/find-posts.dto';
-import { CreateCommentDto } from '../common/dto/create-comment.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
 
 @Controller('api/posts')
 export class PostsController {
@@ -53,7 +53,9 @@ export class PostsController {
 
   @Post(':id/views')
   increaseViews(@Param('id') id: number, @Req() req: Request) {
-    const forwarded = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim();
+    const forwarded = (req.headers['x-forwarded-for'] as string | undefined)
+      ?.split(',')[0]
+      ?.trim();
     const ip = forwarded || req.ip || req.socket.remoteAddress || 'unknown';
     const ua = req.headers['user-agent'] ?? 'unknown';
     const viewerKey = createHash('sha1').update(`${ip}|${ua}`).digest('hex');

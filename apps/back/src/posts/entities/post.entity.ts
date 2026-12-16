@@ -9,7 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Comment } from '../../comments/entities/comment.entity';
+import { Comment } from './comment.entity';
 import { PostStatus } from '../types/status.type';
 
 @Entity('posts')

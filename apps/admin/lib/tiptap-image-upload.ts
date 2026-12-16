@@ -1,5 +1,5 @@
 import { BaseResponse } from 'apis';
-import { MAX_FILE_SIZE } from 'components/src/tiptap/editor-kit/lib/tiptap-editor-utils';
+import { MAX_FILE_SIZE } from 'components/editor-kit';
 
 export const handleImageUpload = async (postId: string, file: File): Promise<string> => {
   if (!file) {
