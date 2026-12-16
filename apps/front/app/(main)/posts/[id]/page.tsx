@@ -1,5 +1,5 @@
 import { getPost } from 'apis/server';
-import { increaseView } from 'apis/actions';
+import { increaseView, visitorHeaders } from 'apis/views';
 import PostTitle from '@/app/(main)/posts/[id]/_components/PostTitle';
 import PostButtons from '@/app/(main)/posts/[id]/_components/PostButtons';
 import { Metadata } from 'next';
@@ -39,7 +39,10 @@ const PostDetailPage = async ({ params }: PostDetailPageProps) => {
         .map((comment) => comment.id)
     : [];
 
-  after(() => increaseView(id));
+  // 방문자 식별 헤더는 after() 바깥에서 읽어야 한다. Next가 콜백 안의
+  // headers() 호출을 막는다. 값만 받아 콜백으로 넘긴다.
+  const visitor = await visitorHeaders();
+  after(() => increaseView(id, visitor));
 
   return (
     <div>

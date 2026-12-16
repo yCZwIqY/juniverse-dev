@@ -4,15 +4,6 @@ import { revalidateTag } from 'next/cache';
 import client from '../../http/client';
 import type { CreateCommentRequest, PostFormData } from 'shared-types';
 
-export const increaseView = async (id: string | number) => {
-  try {
-    await client.post(`/api/posts/${id}/views`);
-    revalidateTag(`post:${id}`);
-  } catch (error) {
-    console.error('[apis] increaseView failed', error);
-  }
-};
-
 export const createPost = async (post: PostFormData) => {
   try {
     const res = await client.post('/api/posts', post);
