@@ -35,7 +35,8 @@ export default tseslint.config(
   // 지금 고치려면 핀 없이 컨트롤러를 뜯어야 해서, 일단 경고로 내려
   // lint 스크립트의 --max-warnings 상한으로 묶어둔다. 수를 늘릴 수는
   // 없고 줄이기만 할 수 있다. 전부 0이 되면 이 블록을 지운다.
-  // 현재 분포: projects.controller.ts 40, main.ts 10, posts.service.ts 3, 그 외 2
+  // 현재 분포: main.ts 13, posts.service.ts 3, response.interceptor.ts 1
+  // (projects.controller.ts 46건은 변환을 DTO 경계로 옮기면서 사라졌다)
   {
     rules: {
       '@typescript-eslint/no-unsafe-assignment': 'warn',
