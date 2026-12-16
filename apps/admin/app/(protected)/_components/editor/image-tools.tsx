@@ -1,11 +1,11 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import 'components/src/tiptap/editor-kit/ui/table-dropdown-menu/editor-tools-panel.scss';
+import 'components/styles/editor-tools.scss';
 import { ImagePlus } from 'lucide-react';
-import { useTiptapEditor } from 'components/src/tiptap/editor-kit/hooks/use-tiptap-editor';
-import { Button } from 'components/src/tiptap/editor-kit/ui-primitive/button';
-import { Popover, PopoverContent, PopoverTrigger } from 'components/src/tiptap/editor-kit/ui-primitive/popover';
+import { useTiptapEditor } from 'components/editor-kit';
+import { Button } from 'components/editor-kit';
+import { Popover, PopoverContent, PopoverTrigger } from 'components/editor-kit';
 import { handleImageUpload } from '@/lib/tiptap-image-upload';
 
 export function ImageTools({ postId }: { postId: string }) {

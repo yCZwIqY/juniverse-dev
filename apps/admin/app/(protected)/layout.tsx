@@ -1,7 +1,7 @@
 import React from 'react';
 import ClientShell from '@/app/(protected)/_components/ClientShell';
-import 'components/src/tiptap/styles/_variables.scss';
-import 'components/src/tiptap/styles/_keyframe-animations.scss';
+import 'components/styles/variables.scss';
+import 'components/styles/keyframes.scss';
 
 
 const Layout = ({

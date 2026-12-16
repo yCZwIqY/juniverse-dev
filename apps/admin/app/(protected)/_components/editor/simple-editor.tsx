@@ -3,53 +3,51 @@
 import { useEffect, useState } from 'react';
 import { EditorContent, EditorContext, useEditor } from '@tiptap/react';
 
-// --- Tiptap Core Extensions ---
-// Canonical node/mark set shared with the front viewer (libs/components) so
-// admin-authored content (tables, alignment, highlight, ...) always renders identically there.
-import { createTiptapContentExtensions } from 'components';
+// 노드와 마크 집합은 front 뷰어와 공유한다. 여기서 쓴 표(table), 정렬,
+// 하이라이트가 사용자 화면에서도 똑같이 렌더되는 근거다.
+import { createTiptapContentExtensions } from 'components/tiptap';
 import { Selection } from '@tiptap/extensions';
 
-// --- UI Primitives ---
-import { Button } from 'components/src/tiptap/editor-kit/ui-primitive/button';
-import { Spacer } from 'components/src/tiptap/editor-kit/ui-primitive/spacer';
-import { Toolbar, ToolbarGroup, ToolbarSeparator } from 'components/src/tiptap/editor-kit/ui-primitive/toolbar';
-
-// --- Tiptap Node ---
-import { ImageUploadNode } from 'components/src/tiptap/editor-kit/nodes/image-upload-node/image-upload-node-extension';
-import 'components/src/tiptap/styles/content.scss';
-
-// --- Tiptap UI ---
-import { HeadingDropdownMenu } from 'components/src/tiptap/editor-kit/ui/heading-dropdown-menu';
-import { ImageTools } from './image-tools';
-import { ListDropdownMenu } from 'components/src/tiptap/editor-kit/ui/list-dropdown-menu';
-import { BlockquoteButton } from 'components/src/tiptap/editor-kit/ui/blockquote-button';
-import { CodeBlockButton } from 'components/src/tiptap/editor-kit/ui/code-block-button';
 import {
+  ArrowLeftIcon,
+  BlockquoteButton,
+  Button,
+  CodeBlockButton,
   ColorHighlightPopover,
   ColorHighlightPopoverButton,
   ColorHighlightPopoverContent,
-} from 'components/src/tiptap/editor-kit/ui/color-highlight-popover';
-import { LinkButton, LinkContent, LinkPopover } from 'components/src/tiptap/editor-kit/ui/link-popover';
-import { MarkButton } from 'components/src/tiptap/editor-kit/ui/mark-button';
-import { TableContextMenu } from 'components/src/tiptap/editor-kit/ui/table-context-menu/table-context-menu';
-import { TableDropdownMenu } from 'components/src/tiptap/editor-kit/ui/table-dropdown-menu';
-import { TextAlignButton } from 'components/src/tiptap/editor-kit/ui/text-align-button';
-import { UndoRedoButton } from 'components/src/tiptap/editor-kit/ui/undo-redo-button';
+  HeadingDropdownMenu,
+  HighlighterIcon,
+  ImageUploadNode,
+  LinkButton,
+  LinkContent,
+  LinkIcon,
+  LinkPopover,
+  ListDropdownMenu,
+  MarkButton,
+  MAX_FILE_SIZE,
+  Spacer,
+  TableContextMenu,
+  TableDropdownMenu,
+  TextAlignButton,
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSeparator,
+  UndoRedoButton,
+  useIsBreakpoint,
+} from 'components/editor-kit';
 
-// --- Icons ---
-import { ArrowLeftIcon } from 'components/src/tiptap/editor-kit/icons/arrow-left-icon';
-import { HighlighterIcon } from 'components/src/tiptap/editor-kit/icons/highlighter-icon';
-import { LinkIcon } from 'components/src/tiptap/editor-kit/icons/link-icon';
-
-// --- Hooks ---
-import { useIsBreakpoint } from 'components/src/tiptap/editor-kit/hooks/use-is-breakpoint';
-
-// --- Lib ---
-import { MAX_FILE_SIZE } from 'components/src/tiptap/editor-kit/lib/tiptap-editor-utils';
+import { ImageTools } from './image-tools';
 import { handleImageUpload } from '@/lib/tiptap-image-upload';
 
 // --- Styles ---
+import 'components/styles/content.scss';
 import './simple-editor.scss';
+
+// prismjs/components/* 는 전역 Prism에 등록하는 사이드이펙트 모듈이라
+// core를 먼저 평가해야 한다. 위 import들이 간접적으로 끌어오긴 하지만
+// 순서에 기대지 않도록 직접 들고 있는다.
+import 'prismjs';
 import 'prismjs/themes/prism-tomorrow.css';
 import 'prismjs/components/prism-javascript';
 import 'prismjs/components/prism-typescript';
