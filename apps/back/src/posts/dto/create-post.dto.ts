@@ -6,7 +6,6 @@ import {
   IsString,
   MaxLength,
   Min,
-  ArrayUnique,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PostStatus } from '../types/status.type';

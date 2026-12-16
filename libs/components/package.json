@@ -5,7 +5,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=14"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
@@ -47,6 +48,7 @@
     "@types/lodash.throttle": "^4.1.9",
     "@types/prismjs": "^1.26.6",
     "@types/react": "19.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "sass": "^1.104.1",
     "typescript": "5.8.3"
   },
