@@ -20,7 +20,10 @@ export class TrafficSyncService {
   async syncTraffic() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const dates = [new Date(today), new Date(today.getTime() - 24 * 60 * 60 * 1000)];
+    const dates = [
+      new Date(today),
+      new Date(today.getTime() - 24 * 60 * 60 * 1000),
+    ];
 
     for (const date of dates) {
       const key = toKey(date);

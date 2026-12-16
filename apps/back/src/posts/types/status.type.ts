@@ -1,1 +1,1 @@
-export type PostStatus = 'PUBLISH' | 'DRAFT'
+export type PostStatus = 'PUBLISH' | 'DRAFT';

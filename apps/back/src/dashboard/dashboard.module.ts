@@ -10,7 +10,9 @@ import { Menu } from '../menus/entities/menu.entity';
 import { RedisService } from '../common/redis/redis.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([TrafficStat, Post, Comment, Project, Menu])],
+  imports: [
+    TypeOrmModule.forFeature([TrafficStat, Post, Comment, Project, Menu]),
+  ],
   controllers: [DashboardController],
   providers: [DashboardService, RedisService],
 })

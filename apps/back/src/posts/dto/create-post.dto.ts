@@ -37,5 +37,5 @@ export class CreatePostDto {
   tags?: string[];
 
   @IsString()
-  status?: PostStatus = 'PUBLISH'
+  status?: PostStatus = 'PUBLISH';
 }

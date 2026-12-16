@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ArrayContains, DataSource, ILike, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from './entities/post.entity';
@@ -24,7 +28,10 @@ export class PostsService {
   ) {}
 
   private async ensureMenu(menuId: number, children: boolean = false) {
-    const menu = await this.menuRepo.findOne({ where: { id: menuId }, relations: { children } });
+    const menu = await this.menuRepo.findOne({
+      where: { id: menuId },
+      relations: { children },
+    });
     if (!menu) throw new BadRequestException('menuId가 유효하지 않습니다.');
     return menu;
   }
@@ -192,7 +199,10 @@ export class PostsService {
     );
     if (!isNew) return { ok: true, duplicated: true };
 
-    const todayCompact = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const todayCompact = new Date()
+      .toISOString()
+      .slice(0, 10)
+      .replace(/-/g, '');
     void Promise.allSettled([
       this.redisService.zincrby(`popular:${todayCompact}`, 1, String(id)),
       this.redisService.zincrby(`popular:all`, 1, String(id)),

@@ -9,7 +9,10 @@ import { RedisService } from '../common/redis/redis.service';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Post, Comment, Menu]), EventEmitterModule],
+  imports: [
+    TypeOrmModule.forFeature([Post, Comment, Menu]),
+    EventEmitterModule,
+  ],
   controllers: [PostsController],
   providers: [PostsService, RedisService],
 })

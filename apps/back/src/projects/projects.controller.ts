@@ -28,7 +28,10 @@ export class ProjectsController {
       try {
         createProjectDto.tags = JSON.parse((createProjectDto as any).tags);
       } catch {
-        createProjectDto.tags = (createProjectDto as any).tags.split(',').map((t: string) => t.trim()).filter(Boolean);
+        createProjectDto.tags = (createProjectDto as any).tags
+          .split(',')
+          .map((t: string) => t.trim())
+          .filter(Boolean);
       }
     }
     if (typeof (createProjectDto as any).isToy === 'string') {
@@ -36,14 +39,18 @@ export class ProjectsController {
     }
     if (typeof (createProjectDto as any).sourceCode === 'string') {
       try {
-        createProjectDto.sourceCode = JSON.parse((createProjectDto as any).sourceCode);
+        createProjectDto.sourceCode = JSON.parse(
+          (createProjectDto as any).sourceCode,
+        );
       } catch {
         createProjectDto.sourceCode = {};
       }
     }
     if (typeof (createProjectDto as any).imageUrls === 'string') {
       try {
-        (createProjectDto as any).imageUrls = JSON.parse((createProjectDto as any).imageUrls);
+        (createProjectDto as any).imageUrls = JSON.parse(
+          (createProjectDto as any).imageUrls,
+        );
       } catch {
         (createProjectDto as any).imageUrls = [];
       }
@@ -73,7 +80,10 @@ export class ProjectsController {
       try {
         updateProjectDto.tags = JSON.parse((updateProjectDto as any).tags);
       } catch {
-        updateProjectDto.tags = (updateProjectDto as any).tags.split(',').map((t: string) => t.trim()).filter(Boolean);
+        updateProjectDto.tags = (updateProjectDto as any).tags
+          .split(',')
+          .map((t: string) => t.trim())
+          .filter(Boolean);
       }
     }
     if (typeof (updateProjectDto as any).isToy === 'string') {
@@ -81,14 +91,18 @@ export class ProjectsController {
     }
     if (typeof (updateProjectDto as any).sourceCode === 'string') {
       try {
-        updateProjectDto.sourceCode = JSON.parse((updateProjectDto as any).sourceCode);
+        updateProjectDto.sourceCode = JSON.parse(
+          (updateProjectDto as any).sourceCode,
+        );
       } catch {
         updateProjectDto.sourceCode = {};
       }
     }
     if (typeof (updateProjectDto as any).imageUrls === 'string') {
       try {
-        (updateProjectDto as any).imageUrls = JSON.parse((updateProjectDto as any).imageUrls);
+        (updateProjectDto as any).imageUrls = JSON.parse(
+          (updateProjectDto as any).imageUrls,
+        );
       } catch {
         (updateProjectDto as any).imageUrls = [];
       }

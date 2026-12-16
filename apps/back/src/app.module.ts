@@ -45,7 +45,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     DashboardModule,
     TrafficModule,
     NotificationsModule,
-    EventEmitterModule.forRoot()
+    EventEmitterModule.forRoot(),
   ],
 })
 export class AppModule {}

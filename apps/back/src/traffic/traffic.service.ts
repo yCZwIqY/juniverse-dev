@@ -29,7 +29,10 @@ export class TrafficService {
     if (isNew) {
       jobs.push(
         this.redisService.incr(`traffic:uv:${todayCompact}`),
-        this.redisService.expire(`traffic:uv:${todayCompact}`, 60 * 60 * 24 * 40),
+        this.redisService.expire(
+          `traffic:uv:${todayCompact}`,
+          60 * 60 * 24 * 40,
+        ),
       );
     }
 

@@ -6,7 +6,9 @@ export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
   @Get('traffic')
-  getTraffic(@Query('range') range: 'day' | 'week' | 'month' | 'year' = 'week') {
+  getTraffic(
+    @Query('range') range: 'day' | 'week' | 'month' | 'year' = 'week',
+  ) {
     return this.dashboardService.getTraffic(range);
   }
 

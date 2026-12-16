@@ -20,7 +20,12 @@ export class FilesService {
   private domain: string;
 
   // ✅ 허용할 refType 목록 (원하는 것만 추가)
-  private readonly allowedRefTypes = new Set(['post', 'user', 'comment', 'project']);
+  private readonly allowedRefTypes = new Set([
+    'post',
+    'user',
+    'comment',
+    'project',
+  ]);
 
   constructor(
     private readonly config: ConfigService,
