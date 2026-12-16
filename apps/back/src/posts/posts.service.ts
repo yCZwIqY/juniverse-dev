@@ -7,11 +7,11 @@ import { ArrayContains, DataSource, ILike, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from './entities/post.entity';
 import { Menu } from '../menus/entities/menu.entity';
-import { Comment } from '../comments/entities/comment.entity';
+import { Comment } from './entities/comment.entity';
 import { CreatePostDto } from './dto/create-post.dto';
 import { FindPostsDto } from './dto/find-posts.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { CreateCommentDto } from '../common/dto/create-comment.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
 import { RedisService } from '../common/redis/redis.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

@@ -4,7 +4,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PostsModule } from './posts/posts.module';
-import { CommentsModule } from './comments/comments.module';
 import { FilesModule } from './files/files.module';
 import { ProjectsModule } from './projects/projects.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -39,7 +38,6 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     }),
     MenusModule,
     PostsModule,
-    CommentsModule,
     FilesModule,
     ProjectsModule,
     DashboardModule,
