@@ -17,6 +17,10 @@
       "types": "./dist/server/actions/index.d.ts",
       "default": "./dist/server/actions/index.js"
     },
+    "./views": {
+      "types": "./dist/server/views.d.ts",
+      "default": "./dist/server/views.js"
+    },
     "./files": {
       "types": "./dist/server/files.d.ts",
       "default": "./dist/server/files.js"
@@ -29,7 +33,8 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . --max-warnings=0"
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run"
   },
   "dependencies": {
     "shared-types": "workspace:*"
@@ -40,5 +45,8 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.12.1"
+  "packageManager": "pnpm@10.12.1",
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
 }

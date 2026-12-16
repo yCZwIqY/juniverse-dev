@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 /*
+ * libs/components는 이 앱 바깥에 있어서 Tailwind가 자동으로 훑지 않는다.
+ * 이 줄이 없으면 공용 컴포넌트 안에서만 쓰는 클래스가 CSS에 생성되지 않는다.
+ * Dialog가 left-[50%] top-[50%]를 잃고 화면 왼쪽 위로 밀려나면서 드러났다.
+ * apps/admin의 globals.css에는 같은 줄이 이미 있었다.
+ */
+@source "../../../libs/components/src";
+
+/*
  * Design tokens per updated DESIGN.MD (Voltagent-inspired dark developer platform).
  * - Dark canvas (#101010) as the only page surface
  * - Violet primary (user override of the original electric-green)
