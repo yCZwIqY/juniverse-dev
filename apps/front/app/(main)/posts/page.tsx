@@ -22,7 +22,7 @@ interface ListPageProps {
 const PostListPage = async ({ searchParams }: ListPageProps) => {
   const { search, category, page } = await searchParams;
   const [posts, menus] = await Promise.all([
-    getPosts(page ?? 1, PAGE_SIZE, category ?? 0, search ?? ''),
+    getPosts({ page: page ?? 1, limit: PAGE_SIZE, menuId: category ?? 0, q: search ?? '' }),
     getMenuList('tree'),
   ]);
 
