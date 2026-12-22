@@ -13,7 +13,9 @@ filters the same list.
   parent rows have a `열기` toggle for children.
 - `search` — header search box routes to `/posts?search=<term>&page=1`. Keyword only. It matches the
   title and the body, never a tag, and it drops any active tag.
-- `tag-filter` — a tag chip on a post detail page routes to `/posts?tag=<tag>`. Exact tag match only.
+- `tag-filter` — a tag chip routes to `/posts?tag=<tag>`. Exact tag match only. The chips sit on
+  each list row (up to three) and on the post detail page (up to five). Both are real links, so
+  middle-click and open-in-new-tab work.
 - `filter-line` — one line under the heading names the active filter, and `필터 해제` clears it while
   keeping the category. A tag reads `#<tag> 태그가 붙은 글`, a keyword reads `"<term>" 검색 결과`.
 - `mobile-categories` — the category tree collapses into a drawer trigger below the lg breakpoint.
@@ -44,10 +46,13 @@ Preconditions: baseline from `features/README.md`; `doctor.sh` exits 0.
   Expect the URL `/posts?search=<term>&page=1`, a `GET /api/posts?...&q=<term>` with no `tag=` in
   the proxy log, and the heading line `"<term>" 검색 결과`. An empty or whitespace-only term is
   ignored by design: the form does not navigate.
-- **Filter by tag** — open a post detail that has tags, `browser_click` a `button` whose text starts
-  with `#`, and expect the URL `/posts?tag=<tag>`, a `GET /api/posts?...&tag=<tag>` with no `q=`,
-  and the heading line `#<tag> 태그가 붙은 글`. Then `browser_click` `link "필터 해제"` and expect
-  the URL to drop back to `/posts`.
+- **Filter by tag** — `browser_click` an `a.chip` whose text starts with `#`, from the list row or
+  from a post detail. Expect the URL `/posts?tag=<tag>`, a `GET /api/posts?...&tag=<tag>` with no
+  `q=`, and the heading line `#<tag> 태그가 붙은 글`. Then `browser_click` `link "필터 해제"` and
+  expect the URL to drop back to `/posts`.
+- **Hit-test the row** — list rows carry tag chips inside a stretched-link card, so run the card hit
+  test from `features/README.md` and tally the hits by href. Measured on 2026-12-22, a healthy row
+  is 96 to 99 percent post link and 1 to 4 percent tag chips, with nothing dead.
 - **Tell the two apart** — run both steps with the same word. The two heading lines must differ.
   That difference is the whole point of the split, and the URL alone does not prove it.
 - **Evidence** — `01-posts-list.png` after Escape, the snapshot, and the proxy log slice showing the

@@ -5,9 +5,13 @@ import { PostData } from 'apis';
 import CommentIcon from '@/app/_components/icon/CommentIcon';
 import ViewIcon from '@/app/_components/icon/ViewIcon';
 import { useNavigationLoading } from '@/app/_components/navigation/NavigationLoadingProvider';
+import TagLink from '@/app/_components/tag/TagLink';
 import { formatPostDate } from '@/app/(main)/posts/_components/Timeline/groupPostsByMonth';
 
-const TimelineItem = ({ id, title, menu, createdAt, viewCount, comments }: PostData) => {
+// 타임라인은 한 줄이 짧아야 훑힌다. 태그는 세 개까지만 보여준다.
+const VISIBLE_TAGS = 3;
+
+const TimelineItem = ({ id, title, menu, createdAt, viewCount, comments, tags }: PostData) => {
   const { startNavigation } = useNavigationLoading();
 
   return (
@@ -44,6 +48,15 @@ const TimelineItem = ({ id, title, menu, createdAt, viewCount, comments }: PostD
             </span>
           </span>
         </div>
+
+        {/* 감싸는 줄은 클릭을 받지 않는다. 칩 자신만 받는다. TagLink를 보라. */}
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {tags.slice(0, VISIBLE_TAGS).map((tag) => (
+              <TagLink key={tag} tag={tag} className="!text-[0.7rem] !py-0.5" />
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );
