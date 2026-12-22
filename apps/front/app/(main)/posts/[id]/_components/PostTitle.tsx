@@ -46,7 +46,8 @@ const PostTitle = ({ post }: PostTitleProps) => {
                 key={tag}
                 onClick={() => {
                   startNavigation();
-                  router.push(`/posts?search=${tag}`);
+                  // 태그 칩은 태그로 거른다. 본문에 그 글자가 스쳐 간 글까지 끌어오지 않는다.
+                  router.push(`/posts?tag=${encodeURIComponent(tag)}`);
                 }}
               >
                 #{tag}

@@ -14,7 +14,7 @@ interface CommentPageProps {
 
 const CommentPage = async ({ searchParams }: CommentPageProps) => {
   const { page, limit } = await searchParams;
-  const data = await getPosts(page ?? 1, limit ?? 10, 0, '');
+  const data = await getPosts({ page: page ?? 1, limit: limit ?? 10 });
 
   return (
     <div className="flex flex-col gap-6 h-full">

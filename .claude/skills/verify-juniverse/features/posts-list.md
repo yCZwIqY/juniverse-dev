@@ -11,7 +11,11 @@ filters the same list.
 - `pagination` — numbered pages plus `이전 페이지` / `다음 페이지`; the first page disables `이전 페이지`.
 - `categories` — `Categories` sidebar tree (Devops, Frontend, Backend, AI, Database, 강의, App…);
   parent rows have a `열기` toggle for children.
-- `search` — header search box routes to `/posts?search=<term>&page=1`.
+- `search` — header search box routes to `/posts?search=<term>&page=1`. Keyword only. It matches the
+  title and the body, never a tag, and it drops any active tag.
+- `tag-filter` — a tag chip on a post detail page routes to `/posts?tag=<tag>`. Exact tag match only.
+- `filter-line` — one line under the heading names the active filter, and `필터 해제` clears it while
+  keeping the category. A tag reads `#<tag> 태그가 붙은 글`, a keyword reads `"<term>" 검색 결과`.
 - `mobile-categories` — the category tree collapses into a drawer trigger below the lg breakpoint.
 
 ## How to get to it (user POV)
@@ -19,7 +23,8 @@ filters the same list.
 - Header nav `Posts` from any page.
 - Footer nav `Posts`.
 - `전체글 보기 →` on the home page.
-- Direct URL `http://127.0.0.1:3100/posts`, with optional `?page=`, `?search=`, `?category=`.
+- A tag chip on any post detail page.
+- Direct URL `http://127.0.0.1:3100/posts`, with optional `?page=`, `?search=`, `?tag=`, `?category=`.
 
 ## Driving it with Playwright MCP
 
@@ -28,15 +33,23 @@ Preconditions: baseline from `features/README.md`; `doctor.sh` exits 0.
 - **Open the list** — `browser_navigate` `http://127.0.0.1:3100/posts`, then `browser_snapshot`.
   Expect page title `Juniverse Dev - Posts`, a `총 N개` count, and `article` entries whose links
   point at `/posts/<id>`. The proxy log gets
-  `GET /api/posts?page=1&limit=10&menuId=0&q=&showAll=false` and `GET /api/menus?type=tree`.
+  `GET /api/posts?page=1&limit=10` and `GET /api/menus?type=tree`. Empty filters are left out of the
+  query string, so a bare load carries neither `q=` nor `tag=`.
 - **Page forward** — `browser_click` on `button "다음 페이지"` inside `navigation "pagination"`.
   Expect the URL to carry `page=2` and the article titles to differ from page 1. Capture both
   snapshots; a screenshot of page 2 alone does not prove navigation.
 - **Filter by category** — `browser_click` a category `button` in the sidebar, e.g. `"Frontend"`.
   Expect `총 N개` to drop and the proxy log to show a fresh `GET /api/posts?...menuId=<id>`.
-- **Search** — `browser_type` a term into `textbox "포스트 검색"` and press `Enter`. Expect the URL
-  `/posts?search=<term>&page=1` and a `GET /api/posts?...q=<term>` in the proxy log. An empty or
-  whitespace-only term is ignored by design: the form does not navigate.
+- **Search by keyword** — `browser_type` a term into `textbox "포스트 검색"` and press `Enter`.
+  Expect the URL `/posts?search=<term>&page=1`, a `GET /api/posts?...&q=<term>` with no `tag=` in
+  the proxy log, and the heading line `"<term>" 검색 결과`. An empty or whitespace-only term is
+  ignored by design: the form does not navigate.
+- **Filter by tag** — open a post detail that has tags, `browser_click` a `button` whose text starts
+  with `#`, and expect the URL `/posts?tag=<tag>`, a `GET /api/posts?...&tag=<tag>` with no `q=`,
+  and the heading line `#<tag> 태그가 붙은 글`. Then `browser_click` `link "필터 해제"` and expect
+  the URL to drop back to `/posts`.
+- **Tell the two apart** — run both steps with the same word. The two heading lines must differ.
+  That difference is the whole point of the split, and the URL alone does not prove it.
 - **Evidence** — `01-posts-list.png` after Escape, the snapshot, and the proxy log slice showing the
   GETs for each step.
 
@@ -50,5 +63,9 @@ Preconditions: baseline from `features/README.md`; `doctor.sh` exits 0.
 - Category buttons are `button` elements, not links; matching on `link` roles will miss them.
 - Below `lg` the sidebar is hidden and only the mobile drawer exists. Resize before claiming the
   category tree is missing.
-- `page=1` with no `search`/`category` params is the same request as a bare `/posts`; a "filter
-  cleared" claim needs the count, not just the URL.
+- `page=1` with no `search`/`tag`/`category` params is the same request as a bare `/posts`; a
+  "filter cleared" claim needs the count, not just the URL.
+- The proxy forwards to the deployed API. Until the `tag` parameter ships to production, that API
+  ignores it and returns every post, so `총 N개` under a tag filter proves nothing. What the proxy
+  log does prove is the query the front sent. Backend filtering is covered by
+  `apps/back/src/posts/posts.service.findAll.spec.ts`.

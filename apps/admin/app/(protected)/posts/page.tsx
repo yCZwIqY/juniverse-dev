@@ -16,7 +16,7 @@ interface PostPageProps {
 
 const PostPage = async ({ searchParams }: PostPageProps) => {
   const { page, limit } = await searchParams;
-  const data = await getPosts(page ?? 1, limit ?? 10, 0, '', true);
+  const data = await getPosts({ page: page ?? 1, limit: limit ?? 10, showAll: true });
 
   return (
     <div className="flex flex-col gap-6">
