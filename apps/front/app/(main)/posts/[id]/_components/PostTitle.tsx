@@ -1,6 +1,7 @@
 'use client';
 import { PostData } from 'apis';
 import Tag from '@/app/_components/tag/Tag';
+import TagLink from '@/app/_components/tag/TagLink';
 import { useRouter } from 'next/navigation';
 import CommentIcon from '@/app/_components/icon/CommentIcon';
 import ViewIcon from '@/app/_components/icon/ViewIcon';
@@ -42,16 +43,7 @@ const PostTitle = ({ post }: PostTitleProps) => {
           <span className={'hidden lg:block'}>•</span>
           <div className={'flex gap-2'}>
             {tags.slice(0, 5).map((tag) => (
-              <Tag
-                key={tag}
-                onClick={() => {
-                  startNavigation();
-                  // 태그 칩은 태그로 거른다. 본문에 그 글자가 스쳐 간 글까지 끌어오지 않는다.
-                  router.push(`/posts?tag=${encodeURIComponent(tag)}`);
-                }}
-              >
-                #{tag}
-              </Tag>
+              <TagLink key={tag} tag={tag} />
             ))}
           </div>
         </div>
