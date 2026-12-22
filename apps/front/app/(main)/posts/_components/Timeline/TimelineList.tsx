@@ -1,18 +1,16 @@
 import { PostData } from 'apis';
 import TimelineItem from '@/app/(main)/posts/_components/Timeline/TimelineItem';
 import { groupPostsByMonth } from '@/app/(main)/posts/_components/Timeline/groupPostsByMonth';
+import { describeEmpty, PostFilter } from '@/app/(main)/posts/_components/postFilter';
 
-interface TimelineListProps {
+interface TimelineListProps extends PostFilter {
   posts: PostData[];
-  search?: string;
 }
 
-const TimelineList = ({ posts, search }: TimelineListProps) => {
+const TimelineList = ({ posts, search, tag }: TimelineListProps) => {
   if (posts.length === 0) {
     return (
-      <p className="py-14 text-center text-sm text-[var(--muted-foreground)]">
-        {search ? `"${search}" 검색 결과가 없습니다.` : '아직 글이 없습니다.'}
-      </p>
+      <p className="py-14 text-center text-sm text-[var(--muted-foreground)]">{describeEmpty({ search, tag })}</p>
     );
   }
 
