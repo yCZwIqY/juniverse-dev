@@ -25,6 +25,35 @@ as the recipe.
 - Treat Korean UI strings as literal. Do not translate them when matching.
 - Capture `browser_console_messages` at `level: "error"` after each route.
 - Evidence goes to `.tmp/verify/runs/<date>-<slug>/`. Cleanup never removes it.
+- **A card list needs a hit test, not a snapshot.** A post card and a toy-project card are an
+  `article` holding a stretched `<a class="absolute inset-0">`, content wrappers set to
+  `pointer-events-none`, and `pointer-events-auto relative z-10` on the few parts that stay
+  clickable. Get one of the three wrong and the link still appears in the accessibility tree while
+  no click reaches it. Probe the stacking with `browser_evaluate` before you report that a card
+  list navigates:
+
+  ```js
+  () => [...document.querySelectorAll('article')]
+    .filter((c) => c.querySelector(':scope > a.absolute[href]'))
+    .map((c) => {
+      c.scrollIntoView({ block: 'center' });
+      const r = c.getBoundingClientRect();
+      const href = c.querySelector(':scope > a.absolute[href]').getAttribute('href');
+      let hit = 0, total = 0;
+      for (let i = 1; i < 20; i++) for (let j = 1; j < 20; j++) {
+        const el = document.elementFromPoint(r.x + (r.width * i) / 20, r.y + (r.height * j) / 20);
+        total++;
+        if (el?.closest('a')?.getAttribute('href') === href) hit++;
+      }
+      return { href, detailHitPct: Math.round((hit / total) * 100) };
+    });
+  ```
+
+  `elementFromPoint` reads viewport coordinates, so the `scrollIntoView` call is required. Measured
+  on 2026-12-22: a healthy card scores 85 to 100 percent. The remainder belongs to the deliberate
+  exceptions, such as the category tag or the demo and GitHub icons. A broken card scores far
+  lower. The toy-project card scored 34 percent when its content wrappers sat above the stretched
+  link. No vitest run can catch this fault, because jsdom does no layout.
 
 ## Proof and skip reporting
 

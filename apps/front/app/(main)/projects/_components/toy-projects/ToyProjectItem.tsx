@@ -43,21 +43,21 @@ const ToyProjectItem = ({ project }: ToyProjectItemProps) => {
         className="absolute inset-0 rounded-[inherit]"
         aria-label={project.title}
       />
-      <div className={'flex flex-col items-center lg:items-start gap-1 relative z-10'}>
+      <div className={'flex flex-col items-center lg:items-start gap-1 pointer-events-none'}>
         <h3 className={'text-lg font-bold text-none text-foreground'} aria-hidden="true">
           {project.title}
         </h3>
         <div className={'text-gray-500 text-sm text-center lg:text-left break-keep'}>{project.description}</div>
       </div>
 
-      <div className={'w-full flex items-end justify-between gap-2 relative z-10'}>
+      <div className={'w-full flex items-end justify-between gap-2 pointer-events-none'}>
         <div className={'flex flex-wrap lg:justify-start justify-center gap-1 [&_span]:text-sm [&_span]:!text-xs'}>
           {project.tags.slice(0, 3).map((it) => (
             <Tag key={it}>{it}</Tag>
           ))}
         </div>
 
-        <div className={'flex items-center gap-1.5 shrink-0'}>
+        <div className={'flex items-center gap-1.5 shrink-0 pointer-events-auto relative z-10'}>
           <TinyIconLink href={project.demoUrl} label={'바로가기'}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
               <path d="M14 3H21V10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
