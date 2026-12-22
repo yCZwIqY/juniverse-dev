@@ -158,6 +158,22 @@ export class PostsService {
     };
   }
 
+  /**
+   * 사이트맵용. 공개된 글 전부를 id와 수정일만 담아 돌려준다.
+   *
+   * 목록 API로는 이걸 할 수 없다. `limit`이 50에서 잘려서 글이 51개가 되는
+   * 순간 사이트맵이 조용히 빠뜨린다. 페이지를 돌려 모으면 되지만 목록
+   * 응답은 글 하나에 17KB다. 본문과 댓글까지 딸려 오기 때문이다. 주소
+   * 목록을 만들자고 받을 양이 아니다.
+   */
+  async findAllForSitemap() {
+    return await this.postRepo.find({
+      select: { id: true, updatedAt: true },
+      where: { status: 'PUBLISH' },
+      order: { updatedAt: 'DESC' },
+    });
+  }
+
   async findRecents() {
     return await this.postRepo.find({
       relations: {

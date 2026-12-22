@@ -36,6 +36,12 @@ export class PostsController {
     return this.postsService.findRecents();
   }
 
+  // ':id'보다 위에 있어야 한다. 아래로 내리면 id가 'sitemap'인 글을 찾는다.
+  @Get('sitemap')
+  findAllForSitemap() {
+    return this.postsService.findAllForSitemap();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.postsService.findOne(+id);
