@@ -1,6 +1,6 @@
 import 'server-only';
 import client from '../../http/client';
-import type { PostResponse, PostsResponse, RecentPostResponse } from 'shared-types';
+import type { PostResponse, PostsResponse, RecentPostResponse, SitemapPostsResponse } from 'shared-types';
 
 export interface GetPostsParams {
   page?: number;
@@ -52,6 +52,25 @@ export const getRecentPosts = async () => {
     return data;
   } catch (error) {
     console.error('[apis] getRecentPosts failed', error);
+  }
+};
+
+/**
+ * 사이트맵용. 공개된 글 전부를 한 번에 받는다.
+ *
+ * `getPosts`로는 못 한다. 백엔드가 `limit`을 50에서 자르므로 글이 51개가
+ * 되는 순간 사이트맵이 조용히 빠뜨린다.
+ */
+export const getPostsForSitemap = async () => {
+  try {
+    const { data } = await client.get<SitemapPostsResponse>(
+      `/api/posts/sitemap`,
+      {},
+      { next: { tags: ['posts'], revalidate: 3600 } },
+    );
+    return data;
+  } catch (error) {
+    console.error('[apis] getPostsForSitemap failed', error);
   }
 };
 

@@ -34,6 +34,13 @@ export type PostResponse = BaseResponse<
 >;
 export type RecentPostResponse = BaseResponse<PostData[]>;
 
+/** 사이트맵은 주소와 수정일만 쓴다. 본문을 받을 이유가 없다. */
+export interface SitemapPostData {
+  id: number;
+  updatedAt: string;
+}
+export type SitemapPostsResponse = BaseResponse<SitemapPostData[]>;
+
 export type PostFormData = {
   title: string;
   subtitle: string;

@@ -1,9 +1,9 @@
-import { getPosts } from 'apis/server';
+import { getPostsForSitemap } from 'apis/server';
 
 export default async function sitemap() {
-  const posts = await getPosts({ limit: 1000 });
+  const posts = await getPostsForSitemap();
 
-  return (posts?.items ?? []).map((item) => ({
+  return (posts ?? []).map((item) => ({
     url: `${process.env.FRONT_URL}/posts/${item.id}`,
     lastModified: item.updatedAt,
   }));
