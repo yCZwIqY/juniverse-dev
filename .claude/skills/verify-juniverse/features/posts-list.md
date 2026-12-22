@@ -50,12 +50,9 @@ Preconditions: baseline from `features/README.md`; `doctor.sh` exits 0.
   from a post detail. Expect the URL `/posts?tag=<tag>`, a `GET /api/posts?...&tag=<tag>` with no
   `q=`, and the heading line `#<tag> 태그가 붙은 글`. Then `browser_click` `link "필터 해제"` and
   expect the URL to drop back to `/posts`.
-- **Hit-test the row** — a list row is an `article` with a stretched `<a class="absolute inset-0">`
-  over it, so a chip that sits on top needs `pointer-events-auto relative z-10` on the chip itself.
-  Put that class on the wrapper instead and the empty space beside the chips swallows clicks. Probe
-  it with `browser_evaluate`: walk a grid of points over the row with `document.elementFromPoint`,
-  resolve each to `closest('a')`, and tally the hrefs. Measured on 2026-12-22, a healthy row is 96
-  to 99 percent post link and 1 to 4 percent tag chips. Any `NO LINK` share is a dead zone.
+- **Hit-test the row** — list rows carry tag chips inside a stretched-link card, so run the card hit
+  test from `features/README.md` and tally the hits by href. Measured on 2026-12-22, a healthy row
+  is 96 to 99 percent post link and 1 to 4 percent tag chips, with nothing dead.
 - **Tell the two apart** — run both steps with the same word. The two heading lines must differ.
   That difference is the whole point of the split, and the URL alone does not prove it.
 - **Evidence** — `01-posts-list.png` after Escape, the snapshot, and the proxy log slice showing the

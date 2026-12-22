@@ -51,9 +51,15 @@ as the recipe.
 
   `elementFromPoint` reads viewport coordinates, so the `scrollIntoView` call is required. Measured
   on 2026-12-22: a healthy card scores 85 to 100 percent. The remainder belongs to the deliberate
-  exceptions, such as the category tag or the demo and GitHub icons. A broken card scores far
-  lower. The toy-project card scored 34 percent when its content wrappers sat above the stretched
-  link. No vitest run can catch this fault, because jsdom does no layout.
+  exceptions, such as the category tag, the tag chips, or the demo and GitHub icons. A broken card
+  scores far lower. The toy-project card scored 34 percent when its content wrappers sat above the
+  stretched link. No vitest run can catch this fault, because jsdom does no layout.
+
+  Tally the misses by href rather than trusting the total. A share that resolves to no link at all
+  is a dead zone, and the total alone hides it. The usual cause is a wrapper that took
+  `pointer-events-auto` when only the chips inside it should have it: the empty space beside the
+  chips then swallows clicks. A post list row showed 79 percent post link and 20 percent dead that
+  way, with the chips themselves accounting for only 1 percent.
 
 ## Proof and skip reporting
 
