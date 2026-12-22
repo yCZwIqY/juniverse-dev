@@ -3,7 +3,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ArrayContains, DataSource, ILike, In, Repository } from 'typeorm';
+import {
+  ArrayContains,
+  DataSource,
+  FindOptionsWhere,
+  ILike,
+  In,
+  Repository,
+} from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from './entities/post.entity';
 import { Menu } from '../menus/entities/menu.entity';
@@ -63,42 +70,42 @@ export class PostsService {
     return ids;
   }
 
+  /**
+   * 키워드(q)와 태그(tag)는 서로 다른 필터다. q는 제목과 본문만 보고,
+   * tag는 태그 배열에 정확히 들어 있는지만 본다. 둘 다 오면 AND로 좁힌다.
+   *
+   * q는 제목 OR 본문이라 where를 배열로 쪼개야 한다. 그래서 메뉴, 공개
+   * 여부, 태그를 먼저 base에 모으고 두 갈래에 각각 펼친다. base에 넣어야
+   * 두 갈래 모두에 AND로 걸린다.
+   */
   async findAll(query: FindPostsDto) {
     const page = query.page ?? 1;
     const limit = Math.min(query.limit ?? 10, 50);
     const skip = (page - 1) * limit;
 
-    const where: any = {};
+    const base: FindOptionsWhere<Post> = {};
     if (query.menuId && String(query.menuId) !== '0') {
       const menu = await this.ensureMenu(query.menuId, true);
       const menuIds = this.collectMenuIds(menu);
-      where.menuId = In(menuIds);
+      base.menuId = In(menuIds);
     }
 
     if (!query.showAll) {
-      where.status = 'PUBLISH';
+      base.status = 'PUBLISH';
     }
 
-    if (query.q?.trim()) {
-      const q = query.q?.trim();
-
-      const [items, total] = await this.postRepo.findAndCount({
-        where: [
-          { ...where, title: ILike(`%${q}%`) },
-          { ...where, content: ILike(`%${q}%`) },
-          {
-            ...where,
-            tags: ArrayContains([q]),
-          },
-        ],
-        relations: { menu: true, comments: true },
-        order: { createdAt: 'DESC' },
-        skip,
-        take: limit,
-      });
-
-      return { page, limit, total, items };
+    const tag = query.tag?.trim();
+    if (tag) {
+      base.tags = ArrayContains([tag]);
     }
+
+    const q = query.q?.trim();
+    const where: FindOptionsWhere<Post> | FindOptionsWhere<Post>[] = q
+      ? [
+          { ...base, title: ILike(`%${q}%`) },
+          { ...base, content: ILike(`%${q}%`) },
+        ]
+      : base;
 
     const [items, total] = await this.postRepo.findAndCount({
       where,
