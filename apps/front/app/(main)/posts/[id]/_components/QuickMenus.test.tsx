@@ -13,17 +13,22 @@ import QuickMenus from './QuickMenus';
  * 구분하지 못하고 둘 다 첫 번째로 갔다.
  */
 
-/** 실제 페이지에서 EditorViewer가 같은 HTML을 이 컨테이너 안에 그린다. */
-const mountViewer = (content: string) => {
+/**
+ * 실제 페이지에서 EditorViewer가 같은 HTML을 이 컨테이너 안에 그린다.
+ *
+ * jsdom은 레이아웃을 하지 않아 모든 사각형이 0이다. 제목마다 다른 top을 줘야
+ * 어디로 스크롤했는지, 어느 줄이 켜져야 하는지 구분할 수 있다. tops를 주면
+ * 그 값을, 안 주면 모두 기준선 아래에 두는 값을 쓴다.
+ */
+const mountViewer = (content: string, tops?: number[]) => {
   const viewer = document.createElement('div');
   viewer.setAttribute('data-editor-viewer', '');
   viewer.innerHTML = content;
   document.body.appendChild(viewer);
 
-  // jsdom은 레이아웃을 하지 않아 모든 사각형이 0이다. 제목마다 다른 top을
-  // 줘야 어디로 스크롤했는지 구분할 수 있다.
   viewer.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((el, index) => {
-    el.getBoundingClientRect = () => ({ top: 100 * (index + 1) }) as DOMRect;
+    const top = tops?.[index] ?? 100 * (index + 1);
+    el.getBoundingClientRect = () => ({ top }) as DOMRect;
   });
   return viewer;
 };
@@ -92,5 +97,27 @@ describe('QuickMenus', () => {
 
     const { top } = vi.mocked(window.scrollTo).mock.calls[0][0] as ScrollToOptions;
     expect(viewer.querySelector('h2')!.getBoundingClientRect().top - top!).toBe(96);
+  });
+
+  it('기준선을 지난 마지막 제목만 활성으로 표시한다', () => {
+    const content = '<h2>설치</h2><h2>설정</h2><h2>정리</h2>';
+    mountViewer(content, [-200, 40, 500]);
+
+    render(<QuickMenus content={content} />);
+
+    const current = screen
+      .getAllByRole('button')
+      .filter((el) => el.getAttribute('aria-current') === 'true')
+      .map((el) => el.textContent);
+    expect(current).toEqual(['설정']);
+  });
+
+  it('본문에 제목이 없으면 빈 상자를 띄우지 않는다', () => {
+    const content = '<p>본문만 있다</p>';
+    mountViewer(content);
+
+    const { container } = render(<QuickMenus content={content} />);
+
+    expect(container.firstChild).toBeNull();
   });
 });
