@@ -6,7 +6,9 @@ import { Plugin } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { NodeViewProps } from '@tiptap/react';
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
+import { Check, Copy } from 'lucide-react';
 import Prism from 'prismjs';
+import { useState } from 'react';
 
 const LANGUAGES = ['javascript', 'typescript', 'css', 'html', 'bash', 'java', 'kotlin', 'rust', 'sql', 'jsx', 'tsx', 'yaml', 'docker', 'gradle', 'dart'];
 
@@ -45,14 +47,21 @@ function highlightCodeBlocks(doc: ProseMirrorNode, nodeName: string) {
 
 const CodeBlockPrismView = ({ node, updateAttributes, editor }: Pick<NodeViewProps, 'node' | 'updateAttributes' | 'editor'>) => {
   const { language } = node.attrs as { language: string };
+  const [copied, setCopied] = useState(false);
 
   const onChangeLanguage = (e: React.ChangeEvent<HTMLSelectElement>) => {
     updateAttributes({ language: e.target.value });
   };
 
+  const onCopy = async () => {
+    await navigator.clipboard.writeText(node.textContent);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   return (
     <NodeViewWrapper className="code-block-wrapper" style={{ position: 'relative' }}>
-      {editor.isEditable && (
+      {editor.isEditable ? (
         <select
           value={language}
           onChange={onChangeLanguage}
@@ -76,6 +85,31 @@ const CodeBlockPrismView = ({ node, updateAttributes, editor }: Pick<NodeViewPro
             </option>
           ))}
         </select>
+      ) : (
+        <button
+          type="button"
+          onClick={onCopy}
+          contentEditable={false}
+          aria-label="코드 복사"
+          style={{
+            position: 'absolute',
+            top: 5,
+            right: 5,
+            zIndex: 10,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 28,
+            height: 28,
+            background: '#222',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 4,
+            cursor: 'pointer',
+          }}
+        >
+          {copied ? <Check size={14} /> : <Copy size={14} />}
+        </button>
       )}
       <pre className={`language-${language}`}>
         <NodeViewContent<'code'>
