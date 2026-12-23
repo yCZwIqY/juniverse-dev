@@ -8,10 +8,9 @@ import QuickMenus from './QuickMenus';
  * QuickMenus가 지는 계약은 두 가지다. 본문의 제목을 문서 순서대로 한 줄씩
  * 보여주는 것과, 한 줄을 누르면 본문의 그 제목으로 스크롤하는 것.
  *
- * 구조를 바꾸기 전에 지금 동작을 그대로 적어 둔다. 마지막 케이스는 통과하는
- * 결함이다. 목차는 본문 HTML 문자열을 따로 파싱해 만들고, 스크롤할 때는
- * 제목 글자로 본문을 되찾는다. 출처가 둘이라 같은 제목이 두 번 나오면
- * 둘을 구분하지 못한다.
+ * 같은 제목이 두 번 나오는 케이스가 이 계약의 날이다. 예전에는 목록을 본문
+ * HTML 문자열에서 따로 만들고 스크롤 대상은 제목 글자로 되찾아서, 둘을
+ * 구분하지 못하고 둘 다 첫 번째로 갔다.
  */
 
 /** 실제 페이지에서 EditorViewer가 같은 HTML을 이 컨테이너 안에 그린다. */
@@ -20,25 +19,31 @@ const mountViewer = (content: string) => {
   viewer.setAttribute('data-editor-viewer', '');
   viewer.innerHTML = content;
   document.body.appendChild(viewer);
+
+  // jsdom은 레이아웃을 하지 않아 모든 사각형이 0이다. 제목마다 다른 top을
+  // 줘야 어디로 스크롤했는지 구분할 수 있다.
+  viewer.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((el, index) => {
+    el.getBoundingClientRect = () => ({ top: 100 * (index + 1) }) as DOMRect;
+  });
   return viewer;
 };
 
-/** 어떤 제목으로 스크롤했는지만 본다. */
-let scrolledTo: Element[] = [];
+/** 마지막으로 스크롤한 자리에 있는 제목. 스크롤 API 자체는 계약이 아니다. */
+const scrolledHeading = (viewer: HTMLElement) => {
+  const calls = vi.mocked(window.scrollTo).mock.calls;
+  if (!calls.length) return null;
+  const { top } = calls[calls.length - 1][0] as ScrollToOptions;
+  return (
+    Array.from(viewer.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6')).find(
+      (el) => el.getBoundingClientRect().top - 96 === top,
+    ) ?? null
+  );
+};
 
 beforeEach(() => {
-  scrolledTo = [];
-  // jsdom에는 둘 다 없다. 없으면 컴포넌트가 마운트에서 죽는다.
-  Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
-    scrolledTo.push(this);
-  });
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  vi.stubGlobal('scrollTo', vi.fn());
+  // jsdom에 matchMedia가 없다. 없으면 클릭에서 죽는다.
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
 });
 
 afterEach(() => {
@@ -64,18 +69,28 @@ describe('QuickMenus', () => {
     render(<QuickMenus content={content} />);
     await userEvent.click(screen.getByRole('button', { name: '설치' }));
 
-    expect(scrolledTo).toEqual([viewer.querySelector('h2')]);
+    expect(scrolledHeading(viewer)).toBe(viewer.querySelector('h2'));
   });
 
-  it('같은 제목이 두 번 나오면 둘 다 첫 번째 제목으로 스크롤한다 (현재 결함)', async () => {
+  it('같은 제목이 두 번 나와도 누른 줄의 제목으로 간다', async () => {
     const content = '<h2>정리</h2><p>본문</p><h2>정리</h2>';
     const viewer = mountViewer(content);
-    const [first] = Array.from(viewer.querySelectorAll('h2'));
+    const [, second] = Array.from(viewer.querySelectorAll('h2'));
 
     render(<QuickMenus content={content} />);
-    const [, second] = screen.getAllByRole('button');
-    await userEvent.click(second);
+    await userEvent.click(screen.getAllByRole('button')[1]);
 
-    expect(scrolledTo).toEqual([first]);
+    expect(scrolledHeading(viewer)).toBe(second);
+  });
+
+  it('제목이 기준선에 멈춰서 누른 줄이 곧바로 활성이 된다', async () => {
+    const content = '<h2>설치</h2>';
+    const viewer = mountViewer(content);
+
+    render(<QuickMenus content={content} />);
+    await userEvent.click(screen.getByRole('button', { name: '설치' }));
+
+    const { top } = vi.mocked(window.scrollTo).mock.calls[0][0] as ScrollToOptions;
+    expect(viewer.querySelector('h2')!.getBoundingClientRect().top - top!).toBe(96);
   });
 });

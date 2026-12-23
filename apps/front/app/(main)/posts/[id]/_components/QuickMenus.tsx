@@ -1,124 +1,95 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { HeadingEntry, readHeadings, resolveActiveIndex } from './quickMenuHeadings';
 
 interface QuickMenusProps {
+  /**
+   * 본문 HTML. 목록을 여기서 만들지는 않는다. 글이 바뀌었다는 신호로만 쓴다.
+   * 같은 라우트에서 id만 바뀌면 이 컴포넌트는 다시 마운트되지 않는다.
+   */
   content: string;
 }
 
-interface HeadingData {
-  heading: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-  text: string;
-}
+/**
+ * 제목이 이 선을 넘어가면 '읽는 중'으로 친다. 헤더 바로 아래 첫 줄이다.
+ * 목차를 눌렀을 때 제목이 멈추는 자리도 같은 선이라, 누른 줄과 켜지는 줄이
+ * 항상 같은 줄이다.
+ */
+const ACTIVE_LINE = 96;
 
-const HEADING_STYLE_MAP: Record<HeadingData['heading'], string> = {
-  h1: 'text-[15px]',
-  h2: 'text-[14px] pl-1',
-  h3: 'text-[13px] pl-2',
-  h4: 'text-[12px] pl-3',
-  h5: 'text-[11px] pl-4',
-  h6: 'text-[10px] pl-5',
+const HEADING_STYLE_MAP: Record<number, string> = {
+  1: 'text-[15px]',
+  2: 'text-[14px] pl-1',
+  3: 'text-[13px] pl-2',
+  4: 'text-[12px] pl-3',
+  5: 'text-[11px] pl-4',
+  6: 'text-[10px] pl-5',
 };
 
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const QuickMenus = ({ content }: QuickMenusProps) => {
-  const [heading, setHeadings] = useState<HeadingData[]>([]);
-  const [focusHeading, setFocusHeading] = useState<number>(-1);
-  useEffect(() => {
-    if (!content) return;
-
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(content, 'text/html');
-
-    const headingEls = doc.querySelectorAll('h1, h2, h3, h4, h5, h6');
-
-    const list: HeadingData[] = Array.from(headingEls).map((el) => ({
-      heading: el.tagName.toLowerCase() as HeadingData['heading'],
-      text: el.textContent?.trim() ?? '',
-    }));
-
-    setHeadings(list);
-  }, [content]);
-
-  const headingSelector = useMemo(() => 'h1, h2, h3, h4, h5, h6', []);
-
-  const onClick = (headingData: HeadingData) => {
-    const container = document.querySelector('[data-editor-viewer]');
-    const scope = container ?? document;
-    const target = [...scope.querySelectorAll(headingData.heading)]
-      .find((el) => el.textContent?.trim() === headingData.text);
-
-    if (target) {
-      target.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    }
-  };
+  const [headings, setHeadings] = useState<HeadingEntry[]>([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (!heading.length) return;
-
     const container = document.querySelector('[data-editor-viewer]');
     if (!container) return;
 
-    const headingEls = Array.from(container.querySelectorAll(headingSelector));
-    if (!headingEls.length) return;
+    // 본문은 tiptap이 클라이언트에서 그린다. 첫 렌더에는 제목이 아직 없을 수
+    // 있어서, 본문이 채워질 때 다시 읽는다.
+    const sync = () => setHeadings(readHeadings(container));
+    sync();
 
-    const elementToIndex = new Map<Element, number>();
-    const intersecting = new Map<Element, boolean>();
-
-    headingEls.forEach((el, index) => {
-      elementToIndex.set(el, index);
-      intersecting.set(el, false);
-    });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          intersecting.set(entry.target, entry.isIntersecting);
-        });
-
-        const visible = headingEls.filter((el) => intersecting.get(el));
-        if (!visible.length) return;
-
-        let best = visible[0];
-        let bestTop = best.getBoundingClientRect().top;
-
-        visible.slice(1).forEach((el) => {
-          const top = el.getBoundingClientRect().top;
-          if (top >= -20 && top < bestTop) {
-            best = el;
-            bestTop = top;
-          }
-        });
-
-        const index = elementToIndex.get(best);
-        if (typeof index === 'number') {
-          setFocusHeading(index);
-        }
-      },
-      {
-        threshold: 0.3,
-        rootMargin: '0px 0px -60% 0px',
-      },
-    );
-
-    headingEls.forEach((el) => observer.observe(el));
-
+    const observer = new MutationObserver(sync);
+    observer.observe(container, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [heading, headingSelector]);
+  }, [content]);
+
+  useEffect(() => {
+    if (!headings.length) return;
+
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      setActiveIndex(resolveActiveIndex(headings.map(({ element }) => element.getBoundingClientRect().top), ACTIVE_LINE));
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(sync);
+    };
+
+    sync();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [headings]);
+
+  const onClick = ({ element }: HeadingEntry) => {
+    // 키보드로 왔으면 제목에 포커스를 남긴다. 그 자리에서 이어 읽을 수 있다.
+    element.tabIndex = -1;
+    element.focus({ preventScroll: true });
+    window.scrollTo({
+      top: element.getBoundingClientRect().top + window.scrollY - ACTIVE_LINE,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
 
   return (
     <div className={'glass-card rounded-lg p-8 hidden xl:block !fixed top-32 right-2 max-w-[400px] w-[calc((100dvw_-_1200px)_/_2)] overflow-auto break-words max-h-[calc(100vh_-_10rem)]'}>
       <ul className={'flex flex-col gap-2 overflow-y-auto'}>
-        {heading.map((el, index) => (
-          <li key={`${el.heading}-${index}`} className={`font-bold ${HEADING_STYLE_MAP[el.heading]} ${focusHeading !== index ? 'text-gray-500' : ''}`}>
+        {headings.map((entry, index) => (
+          <li key={index} className={`font-bold ${HEADING_STYLE_MAP[entry.level]} ${activeIndex !== index ? 'text-gray-500' : ''}`}>
             <button
               type="button"
               className="text-left w-full cursor-pointer hover:opacity-80"
-              onClick={() => onClick(el)}
+              onClick={() => onClick(entry)}
             >
-              {el.text}
+              {entry.text}
             </button>
           </li>
         ))}
