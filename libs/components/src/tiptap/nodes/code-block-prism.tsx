@@ -10,7 +10,7 @@ import { Check, Copy } from 'lucide-react';
 import Prism from 'prismjs';
 import { useState } from 'react';
 
-const LANGUAGES = ['javascript', 'typescript', 'css', 'html', 'bash', 'java', 'kotlin', 'rust', 'sql', 'jsx', 'tsx', 'yaml', 'docker', 'gradle', 'dart'];
+const LANGUAGES = ['javascript', 'typescript', 'css', 'html', 'bash', 'java', 'kotlin', 'rust', 'sql', 'jsx', 'tsx', 'json', 'yaml', 'docker', 'gradle', 'dart'];
 
 function highlightCodeBlocks(doc: ProseMirrorNode, nodeName: string) {
   const decorations: Decoration[] = [];
